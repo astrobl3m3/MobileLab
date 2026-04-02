@@ -190,6 +190,99 @@ export function SensorDiscovery() {
     checkSensorAvailability()
   }
 
+  const requestAllPermissions = async () => {
+    const permissionSensors = discoveries.filter(d => d.status === 'permission-needed')
+    
+    if (permissionSensors.length === 0) {
+      toast.info('No sensors require permissions')
+      return
+    }
+
+    let successCount = 0
+    let failCount = 0
+
+    for (const sensor of permissionSensors) {
+      try {
+        switch (sensor.apiType) {
+          case 'geolocation':
+            await new Promise<void>((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(
+                () => {
+                  successCount++
+                  resolve()
+                },
+                () => {
+                  failCount++
+                  reject()
+                }
+              )
+            })
+            break
+
+          case 'microphone':
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+              stream.getTracks().forEach(track => track.stop())
+              successCount++
+            } catch {
+              failCount++
+            }
+            break
+
+          case 'camera':
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+              stream.getTracks().forEach(track => track.stop())
+              successCount++
+            } catch {
+              failCount++
+            }
+            break
+
+          case 'bluetooth':
+            try {
+              if ('bluetooth' in navigator) {
+                await (navigator as any).bluetooth.requestDevice({
+                  acceptAllDevices: true,
+                  optionalServices: []
+                })
+                successCount++
+              }
+            } catch {
+              failCount++
+            }
+            break
+
+          case 'nfc':
+            try {
+              if ('NDEFReader' in window) {
+                const ndef = new (window as any).NDEFReader()
+                await ndef.scan()
+                successCount++
+              }
+            } catch {
+              failCount++
+            }
+            break
+
+          default:
+            failCount++
+        }
+      } catch (error) {
+        failCount++
+      }
+    }
+
+    if (successCount > 0) {
+      toast.success(`${successCount} permission(s) granted`)
+    }
+    if (failCount > 0) {
+      toast.warning(`${failCount} permission(s) denied or unavailable`)
+    }
+
+    checkSensorAvailability()
+  }
+
   const getSensorName = (sensorId: string) => {
     const sensor = AVAILABLE_SENSORS.find(s => s.id === sensorId)
     return sensor?.name || sensorId
@@ -272,6 +365,17 @@ export function SensorDiscovery() {
                           <Badge variant="secondary" className="ml-auto">
                             {sensors.length}
                           </Badge>
+                          {status === 'permission-needed' && sensors.length > 0 && (
+                            <Button
+                              onClick={requestAllPermissions}
+                              size="sm"
+                              variant="outline"
+                              className="gap-2"
+                            >
+                              <Warning size={14} weight="fill" />
+                              Request All Permissions
+                            </Button>
+                          )}
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           {sensors.map(sensor => (
