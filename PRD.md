@@ -13,17 +13,17 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 ## Essential Features
 
 ### Custom Tool Builder
-- **Functionality**: Interactive dialog-based builder where users create custom instrument dashboards by selecting and combining multiple hardware sensors from any category
+- **Functionality**: Interactive dialog-based builder where users create custom instrument dashboards by selecting and combining multiple hardware sensors from any category, with optional random tool generator for quick experimentation
 - **Purpose**: Enables building specialized scientific tools tailored to specific measurement needs without coding
-- **Trigger**: Click "Build Custom Tool" button from Custom Tools tab
-- **Progression**: Click Build Custom Tool → Enter tool name and description → Browse sensor categories (Inertial, Environmental, Radio, Positioning, Biological) → Multi-select sensors with preview → Choose visualization type (Line, Numeric, Radar, Heatmap, Scatter) → Create tool → Tool appears in Custom Tools tab and automatically activates
-- **Success criteria**: Custom tool appears with all selected sensors streaming real-time data in chosen visualization format, persists between sessions, and can be edited or deleted
+- **Trigger**: Click "Build Custom Tool" button from Custom Tools tab, or use "Random Generator" for instant configuration
+- **Progression**: Click Build Custom Tool → (Optional: Click Random Generator to auto-populate) → Enter/edit tool name and description → Browse sensor categories (Inertial, Environmental, Radio, Positioning, Biological, Biometric, Connectivity, Experimental) → Multi-select sensors with preview → Choose visualization type (Line, Numeric, Radar, Heatmap, Scatter) → Create tool → Tool appears in Custom Tools tab and automatically activates
+- **Success criteria**: Custom tool appears with all selected sensors streaming real-time data in chosen visualization format, persists between sessions, can be edited or deleted, and random generator creates valid interesting configurations
 
 ### Pre-built Template Tools
-- **Functionality**: Instant access to 9 advanced instrument templates (Metal Detector, SuperSonar, PIR Sentinel, Seismograph, Tachometer, Bio-Logger, Digital Forensic Scanner, Ergonomic Pressure Map, Digital Ghost Mapper)
-- **Purpose**: Provide immediate utility and demonstrate sensor fusion capabilities
+- **Functionality**: Instant access to 18 advanced instrument templates including scientific tools, paranormal investigation equipment, health monitors, and environmental sensors (Metal Detector, SuperSonar, GhostHunter PIR, Seismograph, Ghost Communication Device, Ouija Board Communicator, and more)
+- **Purpose**: Provide immediate utility and demonstrate sensor fusion capabilities across various domains
 - **Trigger**: Click "Templates" tab and select a pre-configured tool
-- **Progression**: Browse templates → Select template → Customize parameters (optional) → Add to dashboard → Start measurement
+- **Progression**: Browse templates → Select template → Tool activates with sensors → Start measurement → View real-time data
 - **Success criteria**: Template loads with all required sensors active, displaying appropriate specialized visualization
 
 ### Real-time Data Visualization
@@ -48,11 +48,18 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 - **Success criteria**: CSV file contains timestamped data for all active sensors in properly formatted columns
 
 ### Sensor Categories & Selection
-- **Functionality**: Organized sensor library with Inertial, Environmental, Radio, Positioning, and Biological categories
+- **Functionality**: Organized sensor library with Inertial, Environmental, Radio, Positioning, Biological, Biometric, Connectivity, and Experimental categories covering 65+ sensors
 - **Purpose**: Make complex sensor options discoverable and understandable
 - **Trigger**: Access during tool creation or editing
 - **Progression**: Open selector → Browse categories → View sensor descriptions and units → Multi-select sensors → Confirm selection
 - **Success criteria**: Users can easily find and understand any available sensor type
+
+### Paranormal Investigation Tools
+- **Functionality**: Specialized template instruments for paranormal research including Ghost Communication Device and Ouija Board Communicator
+- **Purpose**: Provide professional-grade tools for electromagnetic anomaly detection, temperature fluctuations, and subtle environmental changes
+- **Trigger**: Select from Template Instruments tab
+- **Progression**: Activate tool → Sensors monitor magnetic fields, temperature, motion, and electromagnetic interference → Real-time visualization shows fluctuations → Record anomalies for analysis
+- **Success criteria**: Tools detect and visualize subtle environmental changes that may indicate paranormal activity, with smooth real-time updates and CSV export capability
 
 ## Edge Case Handling
 

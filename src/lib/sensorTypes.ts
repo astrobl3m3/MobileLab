@@ -778,5 +778,21 @@ export const TOOL_TEMPLATES: Tool[] = [
     sensors: ['linear-accel-x', 'linear-accel-y', 'linear-accel-z', 'rotation-vector-x', 'rotation-vector-y', 'rotation-vector-z'],
     visualizationType: 'line',
     isTemplate: true
+  },
+  {
+    id: 'ghost-communicator',
+    name: 'Ghost Communication Device',
+    description: 'Maps changes in magnetic fields, temperature, captures sounds in higher and lower frequencies and normalizes them to human audible frequencies for paranormal investigation',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z', 'temperature', 'microphone-db', 'microphone-frequency'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'ouija-communicator',
+    name: 'Ouija Board Communicator',
+    description: 'Triggers letters and word building based on subtle magnetic, motion or field interferences for spirit communication sessions',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z', 'linear-accel-x', 'linear-accel-y', 'linear-accel-z', 'wifi-rssi'],
+    visualizationType: 'line',
+    isTemplate: true
   }
 ]

@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Check, Wrench, X, PencilSimple } from '@phosphor-icons/react'
+import { Plus, Check, Wrench, X, PencilSimple, Sparkle } from '@phosphor-icons/react'
 import { AVAILABLE_SENSORS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
 import { toast } from 'sonner'
 
@@ -73,6 +73,53 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
 
   const clearSelection = () => {
     setSelectedSensors([])
+  }
+
+  const generateRandomTool = () => {
+    const toolNames = [
+      'Quantum Field Detector',
+      'Harmonic Resonance Analyzer',
+      'Bio-Energy Scanner',
+      'Electromagnetic Pulse Monitor',
+      'Gravitational Wave Sensor',
+      'Spectral Anomaly Detector',
+      'Thermal Flux Analyzer',
+      'Acoustic Signature Scanner',
+      'Pressure Wave Monitor',
+      'Temporal Distortion Meter',
+      'Magnetic Vortex Tracker',
+      'Ionization Level Scanner',
+      'Vibration Pattern Analyzer',
+      'Signal Interference Detector',
+      'Environmental Flux Monitor'
+    ]
+
+    const toolDescriptions = [
+      'Monitors complex interactions between multiple sensor inputs for anomaly detection',
+      'Advanced multi-sensor fusion for scientific observation and data collection',
+      'Specialized instrument for detecting subtle environmental changes and patterns',
+      'Professional-grade measurement tool combining various sensor modalities',
+      'Experimental apparatus for detecting unusual signal correlations',
+      'Research-grade sensor array for field work and laboratory analysis',
+      'Custom-built instrument for specialized measurement applications'
+    ]
+
+    const randomName = toolNames[Math.floor(Math.random() * toolNames.length)]
+    const randomDesc = toolDescriptions[Math.floor(Math.random() * toolDescriptions.length)]
+    
+    const sensorCount = Math.floor(Math.random() * 5) + 3
+    const shuffled = [...AVAILABLE_SENSORS].sort(() => Math.random() - 0.5)
+    const randomSensors = shuffled.slice(0, sensorCount).map(s => s.id)
+    
+    const vizTypes: VisualizationType[] = ['line', 'numeric', 'radar', 'heatmap', 'scatter']
+    const randomViz = vizTypes[Math.floor(Math.random() * vizTypes.length)]
+
+    setToolName(randomName)
+    setToolDescription(randomDesc)
+    setSelectedSensors(randomSensors)
+    setVisualizationType(randomViz)
+    
+    toast.success('Random tool configuration generated!')
   }
 
   const handleSave = () => {
@@ -147,6 +194,23 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
 
         <div className="grid grid-cols-3 gap-6 px-6 pb-6">
           <div className="col-span-2 space-y-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-sm font-medium text-muted-foreground">
+                Quick Start
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={generateRandomTool}
+                className="gap-2"
+              >
+                <Sparkle size={16} weight="fill" className="text-primary" />
+                Random Generator
+              </Button>
+            </div>
+            
+            <Separator />
+            
             <div className="space-y-2">
               <Label htmlFor="tool-name">Tool Name</Label>
               <Input
