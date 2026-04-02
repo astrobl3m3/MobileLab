@@ -3,6 +3,7 @@ import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToolCard } from '@/components/tools/ToolCard'
+import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu } from '@phosphor-icons/react'
@@ -99,6 +100,11 @@ function App() {
   const deleteTool = useCallback((toolId: string) => {
     setUserTools(current => (current || []).filter(t => t.id !== toolId))
     setActiveTools(current => (current || []).filter(id => id !== toolId))
+  }, [setUserTools, setActiveTools])
+
+  const createCustomTool = useCallback((tool: Tool) => {
+    setUserTools(current => [...(current || []), tool])
+    setActiveTools(current => [...(current || []), tool.id])
   }, [setUserTools, setActiveTools])
 
   const startRecording = useCallback(() => {
@@ -217,8 +223,9 @@ function App() {
 
       <div className="max-w-7xl mx-auto px-8 py-8">
         <Tabs defaultValue="templates" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
             <TabsTrigger value="templates">Template Instruments</TabsTrigger>
+            <TabsTrigger value="custom">Custom Tools</TabsTrigger>
             <TabsTrigger value="dashboard">Active Dashboard</TabsTrigger>
           </TabsList>
 
@@ -239,6 +246,39 @@ function App() {
                 />
               ))}
             </div>
+          </TabsContent>
+
+          <TabsContent value="custom" className="space-y-4">
+            <div className="flex items-center justify-between mb-6">
+              <div className="text-sm text-muted-foreground">
+                Create custom instruments by combining any sensors you need
+              </div>
+              <CustomToolBuilder onCreateTool={createCustomTool} />
+            </div>
+            
+            {(userTools || []).length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <Cpu size={64} weight="duotone" className="text-muted-foreground mb-4" />
+                <h3 className="text-xl font-semibold mb-2">No Custom Tools Yet</h3>
+                <p className="text-muted-foreground max-w-md mb-6">
+                  Build your own scientific instruments by selecting any combination of sensors.
+                </p>
+                <CustomToolBuilder onCreateTool={createCustomTool} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {(userTools || []).map(tool => (
+                  <ToolCard
+                    key={tool.id}
+                    tool={tool}
+                    sensorData={getSensorDataForTool(tool)}
+                    isActive={(activeTools || []).includes(tool.id)}
+                    onToggle={() => toggleTool(tool.id)}
+                    onDelete={() => deleteTool(tool.id)}
+                  />
+                ))}
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="dashboard" className="space-y-4">

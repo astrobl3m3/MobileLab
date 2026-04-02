@@ -12,12 +12,12 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 
 ## Essential Features
 
-### Tool Container Creation
-- **Functionality**: Users can create custom instrument dashboards by selecting and combining multiple hardware sensors
-- **Purpose**: Enables building specialized scientific tools tailored to specific measurement needs
-- **Trigger**: Click "New Tool" button from main dashboard
-- **Progression**: Click New Tool → Name instrument → Select sensor inputs from categorized list → Configure visualization type → Save to dashboard → View live data
-- **Success criteria**: Tool appears on dashboard with all selected sensors streaming real-time data in chosen visualization formats
+### Custom Tool Builder
+- **Functionality**: Interactive dialog-based builder where users create custom instrument dashboards by selecting and combining multiple hardware sensors from any category
+- **Purpose**: Enables building specialized scientific tools tailored to specific measurement needs without coding
+- **Trigger**: Click "Build Custom Tool" button from Custom Tools tab
+- **Progression**: Click Build Custom Tool → Enter tool name and description → Browse sensor categories (Inertial, Environmental, Radio, Positioning, Biological) → Multi-select sensors with preview → Choose visualization type (Line, Numeric, Radar, Heatmap, Scatter) → Create tool → Tool appears in Custom Tools tab and automatically activates
+- **Success criteria**: Custom tool appears with all selected sensors streaming real-time data in chosen visualization format, persists between sessions, and can be edited or deleted
 
 ### Pre-built Template Tools
 - **Functionality**: Instant access to 9 advanced instrument templates (Metal Detector, SuperSonar, PIR Sentinel, Seismograph, Tachometer, Bio-Logger, Digital Forensic Scanner, Ergonomic Pressure Map, Digital Ghost Mapper)
@@ -56,6 +56,7 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 
 ## Edge Case Handling
 
+- **Empty Custom Tools**: Display compelling empty state with prominent "Build Custom Tool" CTA when user has no custom tools yet
 - **Sensor Unavailable**: Display clear message indicating which sensors are unsupported by device with graceful degradation
 - **Permission Denied**: Show persistent banner requesting sensor permissions with explanation of why each is needed
 - **No Active Tools**: Display compelling empty state encouraging template exploration or custom tool creation
@@ -109,8 +110,8 @@ Animations should emphasize precision and data flow with subtle technical transi
 
 - **Components**:
   - **Card**: Primary container for individual tool modules with dark charcoal background
-  - **Tabs**: Main navigation between Dashboard, Templates, and Builder sections
-  - **Dialog**: Tool creation and configuration modals with sensor selection
+  - **Tabs**: Main navigation between Templates, Custom Tools, and Active Dashboard sections
+  - **Dialog**: Large modal (max-w-4xl) for custom tool builder with sensor selection interface
   - **Button**: Heavily used for tool controls, recording, and actions with amber accent for primary actions
   - **Switch**: Enable/disable individual sensors and toggle Fusion mode
   - **Select**: Dropdown for choosing visualization types and export formats
