@@ -157,6 +157,36 @@ export function useSensor(config: SensorConfig) {
         } catch {
           startSimulation()
         }
+      } else if (config.apiType === 'ir') {
+        if ('ProximitySensor' in window) {
+          const sensor = new (window as any).ProximitySensor({ frequency: 10 })
+          sensor.addEventListener('reading', () => {
+            updateSensorValue(sensor.distance * 100)
+          })
+          sensor.addEventListener('error', () => {
+            setState(prev => ({ ...prev, status: 'error' }))
+          })
+          sensor.start()
+          sensorRef.current = sensor
+          setState(prev => ({ ...prev, status: 'active' }))
+        } else {
+          startSimulation()
+        }
+      } else if (config.apiType === 'uv') {
+        if ('UVSensor' in window) {
+          const sensor = new (window as any).UVSensor({ frequency: 5 })
+          sensor.addEventListener('reading', () => {
+            updateSensorValue(sensor.uvIndex)
+          })
+          sensor.addEventListener('error', () => {
+            setState(prev => ({ ...prev, status: 'error' }))
+          })
+          sensor.start()
+          sensorRef.current = sensor
+          setState(prev => ({ ...prev, status: 'active' }))
+        } else {
+          startSimulation()
+        }
       } else {
         startSimulation()
       }

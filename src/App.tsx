@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToolCard } from '@/components/tools/ToolCard'
 import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
 import { SensorDiscovery } from '@/components/tools/SensorDiscovery'
+import { AudioRecorder } from '@/components/tools/AudioRecorder'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
@@ -216,6 +217,7 @@ function App() {
             </div>
             
             <div className="flex items-center gap-2">
+              <AudioRecorder />
               <SensorDiscovery />
               
               {isRecording && (
