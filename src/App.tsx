@@ -47,30 +47,35 @@ function App() {
   ].slice(0, allSensorConfigs.length)
 
   const sensorHooks = allSensorConfigs.reduce((acc, config, index) => {
-    acc[config.id] = allSensorHooks[index]
+    const hook = allSensorHooks[index]
+    if (hook) {
+      acc[config.id] = hook
+    }
     return acc
   }, {} as Record<string, ReturnType<typeof useSensor>>)
 
   useEffect(() => {
     Object.entries(sensorHooks).forEach(([sensorId, sensor]) => {
-      if (sensor.status === 'inactive') {
+      if (sensor && sensor.status === 'inactive') {
         sensor.start()
       }
     })
 
     return () => {
       Object.values(sensorHooks).forEach(sensor => {
-        sensor.stop()
+        if (sensor) {
+          sensor.stop()
+        }
       })
     }
-  }, [Object.keys(sensorHooks).join(',')])
+  }, [Object.keys(sensorHooks).join(','), sensorHook0, sensorHook1, sensorHook2, sensorHook3, sensorHook4, sensorHook5, sensorHook6, sensorHook7, sensorHook8, sensorHook9])
 
   useEffect(() => {
     const interval = setInterval(() => {
       const newDataMap = new Map(sensorDataMap)
       
       Object.entries(sensorHooks).forEach(([sensorId, sensor]) => {
-        if (sensor.status === 'active' && sensor.data.length > 0) {
+        if (sensor && sensor.status === 'active' && sensor.data.length > 0) {
           newDataMap.set(sensorId, sensor.data)
           
           if (isRecording) {
@@ -86,7 +91,7 @@ function App() {
     }, 100)
 
     return () => clearInterval(interval)
-  }, [sensorHooks, isRecording])
+  }, [sensorHooks, isRecording, recordingData, sensorDataMap])
 
   const toggleTool = useCallback((toolId: string) => {
     setActiveTools(current => {

@@ -67,13 +67,13 @@ export function SensorDiscovery() {
             }
             break
           case 'microphone':
-            if (navigator.mediaDevices?.getUserMedia) {
+            if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
               status = 'permission-needed'
               available = true
             }
             break
           case 'camera':
-            if (navigator.mediaDevices?.getUserMedia) {
+            if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
               status = 'permission-needed'
               available = true
             }
