@@ -23,9 +23,12 @@ interface CustomToolBuilderProps {
 const CATEGORIES: { id: SensorCategory; name: string; color: string }[] = [
   { id: 'inertial', name: 'Inertial', color: 'bg-chart-1' },
   { id: 'environmental', name: 'Environmental', color: 'bg-chart-2' },
-  { id: 'radio', name: 'Radio & Connectivity', color: 'bg-chart-3' },
+  { id: 'radio', name: 'Radio', color: 'bg-chart-3' },
   { id: 'positioning', name: 'Positioning', color: 'bg-chart-4' },
-  { id: 'biological', name: 'Biological & Interaction', color: 'bg-chart-5' }
+  { id: 'biological', name: 'Biological', color: 'bg-chart-5' },
+  { id: 'biometric', name: 'Biometric', color: 'bg-chart-1' },
+  { id: 'connectivity', name: 'Connectivity', color: 'bg-chart-2' },
+  { id: 'experimental', name: 'Experimental', color: 'bg-chart-3' }
 ]
 
 const VISUALIZATION_OPTIONS: { value: VisualizationType; label: string; description: string }[] = [
@@ -203,10 +206,17 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
               </div>
 
               <Tabs value={activeCategory} onValueChange={(v) => setActiveCategory(v as SensorCategory)}>
-                <TabsList className="grid w-full grid-cols-5">
-                  {CATEGORIES.map(cat => (
-                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs">
+                <TabsList className="grid w-full grid-cols-4 gap-1">
+                  {CATEGORIES.slice(0, 4).map(cat => (
+                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2">
                       {cat.name.split(' ')[0]}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                <TabsList className="grid w-full grid-cols-4 gap-1 mt-2">
+                  {CATEGORIES.slice(4).map(cat => (
+                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2">
+                      {cat.name}
                     </TabsTrigger>
                   ))}
                 </TabsList>

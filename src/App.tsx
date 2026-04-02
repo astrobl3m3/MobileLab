@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToolCard } from '@/components/tools/ToolCard'
 import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
+import { SensorDiscovery } from '@/components/tools/SensorDiscovery'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
@@ -200,6 +201,8 @@ function App() {
             </div>
             
             <div className="flex items-center gap-2">
+              <SensorDiscovery />
+              
               {isRecording && (
                 <div className="flex items-center gap-2 px-3 py-1 rounded-sm bg-destructive/20 border border-destructive/50">
                   <div className="w-2 h-2 rounded-full bg-destructive pulse-glow" />

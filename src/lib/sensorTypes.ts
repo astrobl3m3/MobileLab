@@ -4,6 +4,9 @@ export type SensorCategory =
   | 'radio' 
   | 'positioning' 
   | 'biological'
+  | 'biometric'
+  | 'connectivity'
+  | 'experimental'
 
 export type SensorStatus = 'inactive' | 'initializing' | 'active' | 'error'
 
@@ -284,80 +287,496 @@ export const AVAILABLE_SENSORS: SensorConfig[] = [
     apiType: 'touch',
     minValue: 0,
     maxValue: 1
+  },
+  {
+    id: 'gps-altitude',
+    name: 'GPS Altitude',
+    category: 'positioning',
+    unit: 'm',
+    description: 'Altitude above sea level',
+    apiType: 'geolocation',
+    minValue: -500,
+    maxValue: 9000
+  },
+  {
+    id: 'gps-heading',
+    name: 'GPS Heading',
+    category: 'positioning',
+    unit: '°',
+    description: 'Compass heading direction',
+    apiType: 'geolocation',
+    minValue: 0,
+    maxValue: 360
+  },
+  {
+    id: 'gps-satellite-count',
+    name: 'GPS Satellite Count',
+    category: 'positioning',
+    unit: 'satellites',
+    description: 'Number of GPS satellites in view',
+    apiType: 'gps-extended',
+    minValue: 0,
+    maxValue: 30
+  },
+  {
+    id: 'gps-signal-strength',
+    name: 'GPS Signal Strength',
+    category: 'positioning',
+    unit: 'dB',
+    description: 'GPS signal quality',
+    apiType: 'gps-extended',
+    minValue: 0,
+    maxValue: 50
+  },
+  {
+    id: 'cellular-signal',
+    name: 'Cellular Signal Strength',
+    category: 'radio',
+    unit: 'dBm',
+    description: 'Cell radio signal power',
+    apiType: 'cellular',
+    minValue: -120,
+    maxValue: -50
+  },
+  {
+    id: 'cellular-type',
+    name: 'Cellular Network Type',
+    category: 'radio',
+    unit: 'type',
+    description: 'Network technology (4G, 5G, etc)',
+    apiType: 'cellular',
+    minValue: 0,
+    maxValue: 5
+  },
+  {
+    id: 'bluetooth-devices',
+    name: 'Bluetooth Device Count',
+    category: 'connectivity',
+    unit: 'devices',
+    description: 'Nearby Bluetooth devices',
+    apiType: 'bluetooth',
+    minValue: 0,
+    maxValue: 20
+  },
+  {
+    id: 'bluetooth-rssi',
+    name: 'Bluetooth Signal Strength',
+    category: 'connectivity',
+    unit: 'dBm',
+    description: 'Bluetooth signal power',
+    apiType: 'bluetooth',
+    minValue: -100,
+    maxValue: 0
+  },
+  {
+    id: 'nfc-present',
+    name: 'NFC Tag Detection',
+    category: 'connectivity',
+    unit: 'bool',
+    description: 'NFC tag presence',
+    apiType: 'nfc',
+    minValue: 0,
+    maxValue: 1
+  },
+  {
+    id: 'heart-rate',
+    name: 'Heart Rate',
+    category: 'biometric',
+    unit: 'bpm',
+    description: 'Heart beats per minute',
+    apiType: 'heartrate',
+    minValue: 40,
+    maxValue: 200
+  },
+  {
+    id: 'fingerprint-quality',
+    name: 'Fingerprint Scan Quality',
+    category: 'biometric',
+    unit: 'score',
+    description: 'Fingerprint recognition quality',
+    apiType: 'biometric',
+    minValue: 0,
+    maxValue: 100
+  },
+  {
+    id: 'camera-r',
+    name: 'Camera Red Channel',
+    category: 'biological',
+    unit: 'intensity',
+    description: 'Average red color value',
+    apiType: 'camera',
+    minValue: 0,
+    maxValue: 255
+  },
+  {
+    id: 'camera-g',
+    name: 'Camera Green Channel',
+    category: 'biological',
+    unit: 'intensity',
+    description: 'Average green color value',
+    apiType: 'camera',
+    minValue: 0,
+    maxValue: 255
+  },
+  {
+    id: 'camera-b',
+    name: 'Camera Blue Channel',
+    category: 'biological',
+    unit: 'intensity',
+    description: 'Average blue color value',
+    apiType: 'camera',
+    minValue: 0,
+    maxValue: 255
+  },
+  {
+    id: 'camera-motion',
+    name: 'Camera Motion Detection',
+    category: 'biological',
+    unit: 'delta',
+    description: 'Pixel change rate for motion',
+    apiType: 'camera',
+    minValue: 0,
+    maxValue: 100
+  },
+  {
+    id: 'ir-proximity',
+    name: 'IR Proximity',
+    category: 'environmental',
+    unit: 'cm',
+    description: 'Infrared distance sensor',
+    apiType: 'ir',
+    minValue: 0,
+    maxValue: 50
+  },
+  {
+    id: 'uv-index',
+    name: 'UV Index',
+    category: 'environmental',
+    unit: 'index',
+    description: 'Ultraviolet radiation level',
+    apiType: 'uv',
+    minValue: 0,
+    maxValue: 15
+  },
+  {
+    id: 'altitude-barometric',
+    name: 'Barometric Altitude',
+    category: 'environmental',
+    unit: 'm',
+    description: 'Altitude calculated from pressure',
+    apiType: 'pressure',
+    minValue: -500,
+    maxValue: 9000
+  },
+  {
+    id: 'vertical-speed',
+    name: 'Vertical Speed',
+    category: 'positioning',
+    unit: 'm/s',
+    description: 'Rate of altitude change',
+    apiType: 'pressure',
+    minValue: -20,
+    maxValue: 20
+  },
+  {
+    id: 'rotation-vector-x',
+    name: 'Rotation Vector X',
+    category: 'inertial',
+    unit: 'quaternion',
+    description: 'Device orientation X component',
+    apiType: 'rotation',
+    minValue: -1,
+    maxValue: 1
+  },
+  {
+    id: 'rotation-vector-y',
+    name: 'Rotation Vector Y',
+    category: 'inertial',
+    unit: 'quaternion',
+    description: 'Device orientation Y component',
+    apiType: 'rotation',
+    minValue: -1,
+    maxValue: 1
+  },
+  {
+    id: 'rotation-vector-z',
+    name: 'Rotation Vector Z',
+    category: 'inertial',
+    unit: 'quaternion',
+    description: 'Device orientation Z component',
+    apiType: 'rotation',
+    minValue: -1,
+    maxValue: 1
+  },
+  {
+    id: 'gravity-x',
+    name: 'Gravity X',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Gravity component X-axis',
+    apiType: 'gravity',
+    minValue: -10,
+    maxValue: 10
+  },
+  {
+    id: 'gravity-y',
+    name: 'Gravity Y',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Gravity component Y-axis',
+    apiType: 'gravity',
+    minValue: -10,
+    maxValue: 10
+  },
+  {
+    id: 'gravity-z',
+    name: 'Gravity Z',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Gravity component Z-axis',
+    apiType: 'gravity',
+    minValue: -10,
+    maxValue: 10
+  },
+  {
+    id: 'linear-accel-x',
+    name: 'Linear Acceleration X',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Acceleration without gravity X',
+    apiType: 'linear-acceleration',
+    minValue: -20,
+    maxValue: 20
+  },
+  {
+    id: 'linear-accel-y',
+    name: 'Linear Acceleration Y',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Acceleration without gravity Y',
+    apiType: 'linear-acceleration',
+    minValue: -20,
+    maxValue: 20
+  },
+  {
+    id: 'linear-accel-z',
+    name: 'Linear Acceleration Z',
+    category: 'inertial',
+    unit: 'm/s²',
+    description: 'Acceleration without gravity Z',
+    apiType: 'linear-acceleration',
+    minValue: -20,
+    maxValue: 20
+  },
+  {
+    id: 'thermal-temp',
+    name: 'Thermal Camera',
+    category: 'experimental',
+    unit: '°C',
+    description: 'Infrared thermal imaging',
+    apiType: 'thermal',
+    minValue: -20,
+    maxValue: 100
+  },
+  {
+    id: 'gas-co2',
+    name: 'CO2 Sensor',
+    category: 'experimental',
+    unit: 'ppm',
+    description: 'Carbon dioxide concentration',
+    apiType: 'gas',
+    minValue: 300,
+    maxValue: 5000
+  },
+  {
+    id: 'gas-voc',
+    name: 'VOC Sensor',
+    category: 'experimental',
+    unit: 'ppb',
+    description: 'Volatile organic compounds',
+    apiType: 'gas',
+    minValue: 0,
+    maxValue: 1000
+  },
+  {
+    id: 'radiation',
+    name: 'Radiation Detector',
+    category: 'experimental',
+    unit: 'μSv/h',
+    description: 'Ionizing radiation level',
+    apiType: 'radiation',
+    minValue: 0,
+    maxValue: 10
+  },
+  {
+    id: 'external-sensor-1',
+    name: 'External Sensor Port 1',
+    category: 'experimental',
+    unit: 'raw',
+    description: 'Custom external sensor input',
+    apiType: 'external',
+    minValue: 0,
+    maxValue: 1024
+  },
+  {
+    id: 'external-sensor-2',
+    name: 'External Sensor Port 2',
+    category: 'experimental',
+    unit: 'raw',
+    description: 'Custom external sensor input',
+    apiType: 'external',
+    minValue: 0,
+    maxValue: 1024
+  },
+  {
+    id: 'step-counter',
+    name: 'Step Counter',
+    category: 'biometric',
+    unit: 'steps',
+    description: 'Pedometer step count',
+    apiType: 'step',
+    minValue: 0,
+    maxValue: 100000
+  },
+  {
+    id: 'step-cadence',
+    name: 'Step Cadence',
+    category: 'biometric',
+    unit: 'steps/min',
+    description: 'Walking/running pace',
+    apiType: 'step',
+    minValue: 0,
+    maxValue: 200
   }
 ]
 
 export const TOOL_TEMPLATES: Tool[] = [
   {
-    id: 'metal-detector',
-    name: 'Metal & EM Detector',
-    description: 'Detects metallic objects and active electronics using magnetic field variations',
-    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z', 'wifi-rssi'],
-    visualizationType: 'line',
-    isTemplate: true
-  },
-  {
-    id: 'super-sonar',
-    name: 'SuperSonar Mapper',
-    description: 'High-frequency ultrasonic mapping for spatial awareness',
-    sensors: ['microphone-db', 'microphone-frequency', 'proximity'],
-    visualizationType: 'radar',
-    isTemplate: true
-  },
-  {
-    id: 'pir-sentinel',
-    name: 'Security PIR Sentinel',
-    description: 'Motion and intrusion detection system',
-    sensors: ['camera-luminance', 'microphone-db', 'wifi-count'],
-    visualizationType: 'line',
-    isTemplate: true
-  },
-  {
     id: 'seismograph',
-    name: 'Structural Health Monitor',
-    description: 'Detects micro-vibrations and structural movements',
-    sensors: ['accelerometer-x', 'accelerometer-y', 'accelerometer-z', 'pressure'],
+    name: 'Seismograph (Earthquake Monitor)',
+    description: 'Uses accelerometer and gyroscope with high-pass filter to detect tiny vibrations on flat surfaces',
+    sensors: ['accelerometer-x', 'accelerometer-y', 'accelerometer-z', 'gyroscope-x', 'gyroscope-y', 'gyroscope-z'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'lumen-meter',
+    name: 'Lumen-Meter (Photography Assistant)',
+    description: 'Uses ambient light sensor to suggest ISO and shutter speed settings for cameras',
+    sensors: ['light-sensor', 'camera-luminance'],
+    visualizationType: 'numeric',
+    isTemplate: true
+  },
+  {
+    id: 'plant-health',
+    name: 'Plant Health Monitor',
+    description: 'Uses camera color analysis and environmental sensors to monitor plant health',
+    sensors: ['camera-r', 'camera-g', 'camera-b', 'humidity', 'temperature', 'light-sensor'],
     visualizationType: 'line',
     isTemplate: true
   },
   {
     id: 'tachometer',
-    name: 'Smart Tachometer',
-    description: 'Measures RPM using optical or magnetic interruption',
-    sensors: ['magnetometer-z', 'light-sensor'],
+    name: 'Tachometer',
+    description: 'Uses magnetometer to count rotations of a wheel with small magnet attached',
+    sensors: ['magnetometer-z', 'magnetometer-x', 'magnetometer-y'],
     visualizationType: 'numeric',
     isTemplate: true
   },
   {
-    id: 'bio-logger',
-    name: 'Bio-Environment Logger',
-    description: 'Maps microclimates with environmental correlation',
-    sensors: ['light-sensor', 'humidity', 'temperature', 'gps-latitude', 'gps-longitude'],
+    id: 'metal-detector-pro',
+    name: 'Metal Detector Pro',
+    description: 'Uses magnetometer to detect fluctuations. Visualizes 3D vector and triggers alerts when magnetic intensity exceeds threshold',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z'],
     visualizationType: 'line',
     isTemplate: true
   },
   {
-    id: 'digital-forensic',
-    name: 'Digital Forensic Scanner',
-    description: 'Maps wireless signal density and device presence',
-    sensors: ['wifi-count', 'wifi-rssi'],
-    visualizationType: 'heatmap',
-    isTemplate: true
-  },
-  {
-    id: 'pressure-map',
-    name: 'Ergonomic Pressure Map',
-    description: 'Visualizes touch interaction patterns',
-    sensors: ['touch-pressure'],
-    visualizationType: 'heatmap',
-    isTemplate: true
-  },
-  {
-    id: 'ghost-mapper',
-    name: 'Digital Ghost Mapper',
-    description: 'RF pollution and hidden device detection',
-    sensors: ['wifi-rssi', 'wifi-count'],
+    id: 'super-sonar',
+    name: 'SuperSonar',
+    description: 'Uses microphone to listen for echoes of high-frequency pulses. Proximity and IR sensors map distances in radar-style circular sweep',
+    sensors: ['microphone-db', 'microphone-frequency', 'proximity', 'ir-proximity'],
     visualizationType: 'radar',
+    isTemplate: true
+  },
+  {
+    id: 'ghost-hunter-pir',
+    name: 'GhostHunter PIR',
+    description: 'Uses camera pixel-change detection, microphone sensitivity, and WiFi signal fluctuations to alert of movement in a room',
+    sensors: ['camera-motion', 'microphone-db', 'wifi-rssi', 'wifi-count'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'aero-altimeter',
+    name: 'Aero-Altimeter',
+    description: 'Uses barometer and GPS to calculate exact altitude and vertical speed—perfect for hikers',
+    sensors: ['pressure', 'altitude-barometric', 'gps-altitude', 'vertical-speed'],
+    visualizationType: 'numeric',
+    isTemplate: true
+  },
+  {
+    id: 'compass-navigator',
+    name: 'Precision Compass Navigator',
+    description: 'Advanced navigation using magnetometer and GPS heading with satellite tracking',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z', 'gps-heading', 'gps-satellite-count'],
+    visualizationType: 'radar',
+    isTemplate: true
+  },
+  {
+    id: 'cellular-analyzer',
+    name: 'Cellular Signal Analyzer',
+    description: 'Monitors cellular signal strength, network type, and variations for connectivity diagnostics',
+    sensors: ['cellular-signal', 'cellular-type'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'bluetooth-scanner',
+    name: 'Bluetooth Device Scanner',
+    description: 'Detects nearby Bluetooth devices and monitors signal strength for proximity detection',
+    sensors: ['bluetooth-devices', 'bluetooth-rssi'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'health-tracker',
+    name: 'Health & Activity Tracker',
+    description: 'Monitors heart rate, steps, and cadence for fitness tracking',
+    sensors: ['heart-rate', 'step-counter', 'step-cadence'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'air-quality',
+    name: 'Air Quality Monitor',
+    description: 'Measures CO2, VOCs, temperature, and humidity for indoor air quality assessment',
+    sensors: ['gas-co2', 'gas-voc', 'temperature', 'humidity'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'radiation-detector',
+    name: 'Radiation Detector',
+    description: 'Monitors ionizing radiation levels for safety and scientific measurements',
+    sensors: ['radiation'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'gps-tracker',
+    name: 'Advanced GPS Tracker',
+    description: 'Full-featured GPS with position, speed, accuracy, and satellite information',
+    sensors: ['gps-latitude', 'gps-longitude', 'gps-speed', 'gps-accuracy', 'gps-satellite-count', 'gps-signal-strength'],
+    visualizationType: 'line',
+    isTemplate: true
+  },
+  {
+    id: 'motion-analyzer',
+    name: 'Motion & Orientation Analyzer',
+    description: 'Comprehensive inertial measurement with gravity, linear acceleration, and rotation vectors',
+    sensors: ['linear-accel-x', 'linear-accel-y', 'linear-accel-z', 'rotation-vector-x', 'rotation-vector-y', 'rotation-vector-z'],
+    visualizationType: 'line',
     isTemplate: true
   }
 ]
