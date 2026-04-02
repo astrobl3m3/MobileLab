@@ -5,6 +5,8 @@ import { Tool, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { LineGraph } from '@/components/visualizations/LineGraph'
 import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
 import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
+import { OuijaBoardVisualization } from '@/components/visualizations/OuijaBoardVisualization'
+import { ParanormalHeatmap } from '@/components/visualizations/ParanormalHeatmap'
 import { ChartLine, Pause, Trash, PencilSimple } from '@phosphor-icons/react'
 
 interface ToolCardProps {
@@ -18,6 +20,14 @@ interface ToolCardProps {
 
 export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit }: ToolCardProps) {
   const renderVisualization = () => {
+    if (tool.id === 'ouija-communicator') {
+      return <OuijaBoardVisualization data={sensorData} width={700} height={450} />
+    }
+    
+    if (tool.id === 'ghost-communicator') {
+      return <ParanormalHeatmap data={sensorData} width={700} height={400} />
+    }
+    
     if (tool.visualizationType === 'numeric') {
       const firstSensorId = tool.sensors[0]
       if (!firstSensorId) return null
@@ -32,6 +42,10 @@ export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdi
     
     if (tool.visualizationType === 'radar') {
       return <RadarVisualization data={sensorData} width={350} height={300} />
+    }
+    
+    if (tool.visualizationType === 'heatmap') {
+      return <ParanormalHeatmap data={sensorData} width={700} height={400} />
     }
     
     return (
