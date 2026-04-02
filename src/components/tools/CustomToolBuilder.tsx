@@ -9,8 +9,9 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Check, Wrench, X, PencilSimple, Sparkle, Broadcast, Pulse, MapPin, Thermometer, Heart, Fingerprint, WifiHigh, Flask, ArrowsClockwise, Microphone, BluetoothConnected, TestTube, Compass, Eye, Drop, Sun, CloudRain, Waves, MagnetStraight } from '@phosphor-icons/react'
-import { AVAILABLE_SENSORS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Plus, Check, Wrench, X, PencilSimple, Sparkle, Broadcast, ArrowsClockwise, Microphone, BluetoothConnected, Flask, Compass, CloudRain, Fingerprint, MagnifyingGlass, Info, Lightbulb } from '@phosphor-icons/react'
+import { AVAILABLE_SENSORS, SENSOR_PRESETS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
 import { toast } from 'sonner'
 
 interface CustomToolBuilderProps {
@@ -20,7 +21,7 @@ interface CustomToolBuilderProps {
   trigger?: React.ReactNode
 }
 
-const CATEGORIES: { id: SensorCategory; name: string; color: string; icon: typeof Pulse }[] = [
+const CATEGORIES: { id: SensorCategory; name: string; color: string; icon: typeof ArrowsClockwise }[] = [
   { id: 'inertial', name: 'Inertial', color: 'bg-chart-1', icon: ArrowsClockwise },
   { id: 'environmental', name: 'Environmental', color: 'bg-chart-2', icon: CloudRain },
   { id: 'radio', name: 'Radio', color: 'bg-chart-3', icon: Broadcast },
@@ -56,6 +57,7 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
   const [selectedSensors, setSelectedSensors] = useState<string[]>([])
   const [visualizationType, setVisualizationType] = useState<VisualizationType>('line')
   const [activeCategory, setActiveCategory] = useState<SensorCategory>('inertial')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const isEditMode = !!existingTool
 
@@ -70,6 +72,7 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
       setToolDescription('')
       setSelectedSensors([])
       setVisualizationType('line')
+      setSearchQuery('')
     }
   }, [existingTool, open])
 
@@ -83,6 +86,21 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
 
   const clearSelection = () => {
     setSelectedSensors([])
+    toast.info('Selection cleared')
+  }
+
+  const applyPreset = (presetId: string) => {
+    const preset = SENSOR_PRESETS.find(p => p.id === presetId)
+    if (preset) {
+      setSelectedSensors(preset.sensors)
+      if (!toolName) {
+        setToolName(preset.name)
+      }
+      if (!toolDescription) {
+        setToolDescription(preset.description)
+      }
+      toast.success(`Preset "${preset.name}" loaded`)
+    }
   }
 
   const generateRandomTool = () => {
@@ -164,277 +182,345 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
     setToolDescription('')
     setSelectedSensors([])
     setVisualizationType('line')
+    setSearchQuery('')
     setOpen(false)
   }
 
-  const sensorsByCategory = AVAILABLE_SENSORS.filter(s => s.category === activeCategory)
+  const filteredSensors = AVAILABLE_SENSORS.filter(s => {
+    const matchesCategory = s.category === activeCategory
+    const matchesSearch = searchQuery === '' || 
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.unit.toLowerCase().includes(searchQuery.toLowerCase())
+    return matchesCategory && matchesSearch
+  })
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger || (
-          <Button size="lg" className="gap-2">
-            <Plus size={20} weight="bold" />
-            Build Custom Tool
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] p-0">
-        <DialogHeader className="px-6 pt-6">
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            {isEditMode ? (
-              <>
-                <PencilSimple size={24} weight="duotone" className="text-primary" />
-                Edit Custom Tool
-              </>
-            ) : (
-              <>
-                <Wrench size={24} weight="duotone" className="text-primary" />
-                Custom Tool Builder
-              </>
-            )}
-          </DialogTitle>
-          <DialogDescription>
-            {isEditMode 
-              ? 'Modify your custom tool configuration'
-              : 'Combine any sensors to create your own scientific instrument'
-            }
-          </DialogDescription>
-        </DialogHeader>
+    <TooltipProvider>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          {trigger || (
+            <Button size="lg" className="gap-2">
+              <Plus size={20} weight="bold" />
+              Build Custom Tool
+            </Button>
+          )}
+        </DialogTrigger>
+        <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden">
+          <DialogHeader className="px-6 pt-6 pb-4">
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              {isEditMode ? (
+                <>
+                  <PencilSimple size={24} weight="duotone" className="text-primary" />
+                  Edit Custom Tool
+                </>
+              ) : (
+                <>
+                  <Wrench size={24} weight="duotone" className="text-primary" />
+                  Custom Tool Builder
+                </>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              {isEditMode 
+                ? 'Modify your custom tool configuration'
+                : 'Combine any sensors to create your own scientific instrument'
+              }
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-6 px-6 pb-6">
-          <div className="col-span-2 space-y-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="text-sm font-medium text-muted-foreground">
-                Quick Start
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={generateRandomTool}
-                className="gap-2"
-              >
-                <Sparkle size={16} weight="fill" className="text-primary" />
-                Random Generator
-              </Button>
-            </div>
-            
-            <Separator />
-            
-            <div className="space-y-2">
-              <Label htmlFor="tool-name">Tool Name</Label>
-              <Input
-                id="tool-name"
-                placeholder="e.g., Advanced Vibration Monitor"
-                value={toolName}
-                onChange={(e) => setToolName(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="tool-description">Description</Label>
-              <Textarea
-                id="tool-description"
-                placeholder="Brief description of what this tool measures..."
-                value={toolDescription}
-                onChange={(e) => setToolDescription(e.target.value)}
-                rows={2}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Visualization Type</Label>
-              <Select value={visualizationType} onValueChange={(v) => setVisualizationType(v as VisualizationType)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {VISUALIZATION_OPTIONS.map(opt => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      <div>
-                        <div className="font-medium">{opt.label}</div>
-                        <div className="text-xs text-muted-foreground">{opt.description}</div>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Select Sensors ({selectedSensors.length})</Label>
-                {selectedSensors.length > 0 && (
+          <div className="grid grid-cols-3 gap-6 px-6 pb-6 overflow-hidden">
+            <div className="col-span-2 space-y-4 overflow-y-auto max-h-[calc(90vh-140px)]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                  <Lightbulb size={16} weight="duotone" className="text-primary" />
+                  Quick Start
+                </div>
+                <div className="flex gap-2">
+                  <Select onValueChange={applyPreset}>
+                    <SelectTrigger className="w-[220px] h-8 text-xs">
+                      <SelectValue placeholder="Load Preset..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SENSOR_PRESETS.map(preset => (
+                        <SelectItem key={preset.id} value={preset.id} className="text-xs">
+                          <div>
+                            <div className="font-medium">{preset.name}</div>
+                            <div className="text-xs text-muted-foreground">{preset.category} • {preset.sensors.length} sensors</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button
                     size="sm"
-                    variant="ghost"
-                    onClick={clearSelection}
-                    className="h-auto py-1 text-xs"
+                    variant="outline"
+                    onClick={generateRandomTool}
+                    className="gap-2 h-8 px-3"
                   >
-                    <X size={14} className="mr-1" />
-                    Clear All
+                    <Sparkle size={14} weight="fill" className="text-primary" />
+                    Random
                   </Button>
-                )}
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <Label htmlFor="tool-name">Tool Name</Label>
+                <Input
+                  id="tool-name"
+                  placeholder="e.g., Advanced Vibration Monitor"
+                  value={toolName}
+                  onChange={(e) => setToolName(e.target.value)}
+                />
               </div>
 
-              <Tabs value={activeCategory} onValueChange={(v) => setActiveCategory(v as SensorCategory)}>
-                <TabsList className="grid w-full grid-cols-4 gap-1">
-                  {CATEGORIES.slice(0, 4).map(cat => {
-                    const Icon = cat.icon
-                    return (
-                      <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
-                        <Icon size={14} weight="duotone" />
-                        {cat.name.split(' ')[0]}
-                      </TabsTrigger>
-                    )
-                  })}
-                </TabsList>
-                <TabsList className="grid w-full grid-cols-4 gap-1 mt-2">
-                  {CATEGORIES.slice(4).map(cat => {
-                    const Icon = cat.icon
-                    return (
-                      <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
-                        <Icon size={14} weight="duotone" />
-                        {cat.name}
-                      </TabsTrigger>
-                    )
-                  })}
-                </TabsList>
+              <div className="space-y-2">
+                <Label htmlFor="tool-description">Description</Label>
+                <Textarea
+                  id="tool-description"
+                  placeholder="Brief description of what this tool measures..."
+                  value={toolDescription}
+                  onChange={(e) => setToolDescription(e.target.value)}
+                  rows={2}
+                />
+              </div>
 
-                <TabsContent value={activeCategory} className="mt-4">
-                  <div className="mb-3 flex items-center gap-2 px-2">
-                    {(() => {
-                      const cat = CATEGORIES.find(c => c.id === activeCategory)
-                      if (!cat) return null
+              <div className="space-y-2">
+                <Label>Visualization Type</Label>
+                <Select value={visualizationType} onValueChange={(v) => setVisualizationType(v as VisualizationType)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {VISUALIZATION_OPTIONS.map(opt => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        <div>
+                          <div className="font-medium">{opt.label}</div>
+                          <div className="text-xs text-muted-foreground">{opt.description}</div>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Label>Select Sensors ({selectedSensors.length})</Label>
+                  {selectedSensors.length > 0 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={clearSelection}
+                      className="h-auto py-1 text-xs"
+                    >
+                      <X size={14} className="mr-1" />
+                      Clear All
+                    </Button>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search sensors by name, description, or unit..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
+
+                <Tabs value={activeCategory} onValueChange={(v) => setActiveCategory(v as SensorCategory)}>
+                  <TabsList className="grid w-full grid-cols-4 gap-1">
+                    {CATEGORIES.slice(0, 4).map(cat => {
                       const Icon = cat.icon
+                      const count = AVAILABLE_SENSORS.filter(s => s.category === cat.id).length
                       return (
-                        <>
-                          <div className={`w-7 h-7 rounded-sm flex items-center justify-center ${cat.color} text-primary-foreground`}>
-                            <Icon size={16} weight="duotone" />
-                          </div>
-                          <div>
-                            <div className="font-bold text-sm uppercase tracking-wide">{cat.name} Sensors</div>
-                            <div className="text-xs text-muted-foreground">{sensorsByCategory.length} available</div>
-                          </div>
-                        </>
+                        <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
+                          <Icon size={14} weight="duotone" />
+                          {cat.name.split(' ')[0]}
+                          <Badge variant="secondary" className="ml-auto text-xs h-4 px-1">{count}</Badge>
+                        </TabsTrigger>
                       )
-                    })()}
+                    })}
+                  </TabsList>
+                  <TabsList className="grid w-full grid-cols-4 gap-1 mt-2">
+                    {CATEGORIES.slice(4).map(cat => {
+                      const Icon = cat.icon
+                      const count = AVAILABLE_SENSORS.filter(s => s.category === cat.id).length
+                      return (
+                        <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
+                          <Icon size={14} weight="duotone" />
+                          {cat.name}
+                          <Badge variant="secondary" className="ml-auto text-xs h-4 px-1">{count}</Badge>
+                        </TabsTrigger>
+                      )
+                    })}
+                  </TabsList>
+
+                  <TabsContent value={activeCategory} className="mt-4">
+                    <div className="mb-3 flex items-center gap-2 px-2">
+                      {(() => {
+                        const cat = CATEGORIES.find(c => c.id === activeCategory)
+                        if (!cat) return null
+                        const Icon = cat.icon
+                        return (
+                          <>
+                            <div className={`w-8 h-8 rounded-md flex items-center justify-center ${cat.color} text-primary-foreground shadow-sm`}>
+                              <Icon size={18} weight="duotone" />
+                            </div>
+                            <div>
+                              <div className="font-bold text-sm uppercase tracking-wide">{cat.name} Sensors</div>
+                              <div className="text-xs text-muted-foreground">{filteredSensors.length} available</div>
+                            </div>
+                          </>
+                        )
+                      })()}
+                    </div>
+                    <ScrollArea className="h-[280px] rounded-md border border-border p-3 bg-card/30">
+                      {filteredSensors.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                          <MagnifyingGlass size={48} weight="duotone" className="text-muted-foreground mb-3" />
+                          <p className="text-sm text-muted-foreground">No sensors match your search</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {filteredSensors.map(sensor => {
+                            const isSelected = selectedSensors.includes(sensor.id)
+                            const CategoryIcon = getCategoryIcon(sensor.category)
+                            const categoryColor = getCategoryColor(sensor.category)
+                            
+                            return (
+                              <Tooltip key={sensor.id}>
+                                <TooltipTrigger asChild>
+                                  <button
+                                    onClick={() => toggleSensor(sensor.id)}
+                                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md border transition-all text-left group ${
+                                      isSelected 
+                                        ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary/20' 
+                                        : 'border-border hover:border-primary/50 hover:bg-card hover:shadow-sm'
+                                    }`}
+                                  >
+                                    <div className={`flex-shrink-0 w-10 h-10 rounded-md flex items-center justify-center transition-all ${
+                                      isSelected ? categoryColor + ' text-primary-foreground shadow-md scale-105' : 'bg-secondary text-secondary-foreground group-hover:bg-primary/20'
+                                    }`}>
+                                      <CategoryIcon size={22} weight="duotone" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <div className="font-bold text-sm mb-1 tracking-tight">{sensor.name}</div>
+                                      <div className="flex items-center gap-2">
+                                        <Badge variant={isSelected ? "default" : "secondary"} className="text-xs h-5 px-2 font-mono font-bold">
+                                          {sensor.unit}
+                                        </Badge>
+                                        <span className="text-xs text-muted-foreground font-medium truncate">
+                                          {sensor.description}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className={`flex-shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all ${
+                                      isSelected ? 'border-primary bg-primary scale-110' : 'border-border bg-background group-hover:border-primary/50 group-hover:scale-105'
+                                    }`}>
+                                      {isSelected && <Check size={14} weight="bold" className="text-primary-foreground" />}
+                                    </div>
+                                  </button>
+                                </TooltipTrigger>
+                                <TooltipContent side="left" className="max-w-xs">
+                                  <div className="space-y-1">
+                                    <div className="font-bold">{sensor.name}</div>
+                                    <div className="text-xs text-muted-foreground">{sensor.description}</div>
+                                    {sensor.minValue !== undefined && sensor.maxValue !== undefined && (
+                                      <div className="text-xs font-mono pt-1 border-t border-border">
+                                        Range: {sensor.minValue} to {sensor.maxValue} {sensor.unit}
+                                      </div>
+                                    )}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </ScrollArea>
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </div>
+
+            <div className="col-span-1 space-y-4 flex flex-col max-h-[calc(90vh-140px)]">
+              <div className="rounded-md border border-border bg-card/30 p-4 flex-1 flex flex-col overflow-hidden">
+                <div className="text-sm font-medium mb-3 flex items-center gap-2">
+                  <Info size={16} className="text-primary" />
+                  Selected Sensors
+                </div>
+                {selectedSensors.length === 0 ? (
+                  <div className="text-xs text-muted-foreground text-center py-12 flex-1 flex items-center justify-center">
+                    <div>
+                      <Check size={48} weight="duotone" className="mx-auto mb-2 text-muted-foreground/30" />
+                      <p>No sensors selected yet</p>
+                    </div>
                   </div>
-                  <ScrollArea className="h-[200px] rounded-md border border-border p-4 bg-background/50">
-                    <div className="space-y-2.5">
-                      {sensorsByCategory.map(sensor => {
-                        const isSelected = selectedSensors.includes(sensor.id)
+                ) : (
+                  <ScrollArea className="flex-1">
+                    <div className="space-y-2 pr-3">
+                      {selectedSensors.map(sensorId => {
+                        const sensor = AVAILABLE_SENSORS.find(s => s.id === sensorId)
+                        if (!sensor) return null
                         const CategoryIcon = getCategoryIcon(sensor.category)
                         const categoryColor = getCategoryColor(sensor.category)
                         
                         return (
-                          <button
-                            key={sensor.id}
-                            onClick={() => toggleSensor(sensor.id)}
-                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-sm border transition-all text-left group ${
-                              isSelected 
-                                ? 'border-primary bg-primary/10 shadow-sm' 
-                                : 'border-border hover:border-primary/50 hover:bg-card/80'
-                            }`}
+                          <div
+                            key={sensorId}
+                            className="flex items-start gap-2 p-2.5 rounded-md bg-card border border-border hover:border-primary/30 transition-colors"
                           >
-                            <div className={`flex-shrink-0 w-9 h-9 rounded-sm flex items-center justify-center ${
-                              isSelected ? categoryColor + ' text-primary-foreground shadow-md' : 'bg-secondary text-secondary-foreground group-hover:bg-primary/20'
-                            }`}>
-                              <CategoryIcon size={20} weight="duotone" />
+                            <div className={`flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center ${categoryColor} text-primary-foreground shadow-sm`}>
+                              <CategoryIcon size={16} weight="duotone" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="font-bold text-base mb-0.5 tracking-tight">{sensor.name}</div>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Badge variant={isSelected ? "default" : "secondary"} className="text-xs h-5 px-2 font-mono font-semibold">
-                                  {sensor.unit}
-                                </Badge>
-                                <span className="text-xs text-muted-foreground font-medium">
-                                  {sensor.description}
-                                </span>
-                              </div>
+                              <div className="text-xs font-bold truncate leading-tight mb-1">{sensor.name}</div>
+                              <Badge variant="secondary" className="text-xs h-4 px-1.5 font-mono font-semibold">
+                                {sensor.unit}
+                              </Badge>
                             </div>
-                            <div className={`flex-shrink-0 w-6 h-6 rounded-sm border-2 flex items-center justify-center ${
-                              isSelected ? 'border-primary bg-primary' : 'border-border bg-background group-hover:border-primary/50'
-                            }`}>
-                              {isSelected && <Check size={16} weight="bold" className="text-primary-foreground" />}
-                            </div>
-                          </button>
+                            <button
+                              onClick={() => toggleSensor(sensorId)}
+                              className="flex-shrink-0 text-muted-foreground hover:text-destructive transition-colors p-1 hover:bg-destructive/10 rounded"
+                            >
+                              <X size={14} weight="bold" />
+                            </button>
+                          </div>
                         )
                       })}
                     </div>
                   </ScrollArea>
-                </TabsContent>
-              </Tabs>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Button 
+                  onClick={handleSave} 
+                  className="w-full"
+                  disabled={!toolName.trim() || selectedSensors.length === 0}
+                >
+                  <Check size={16} weight="bold" className="mr-2" />
+                  {isEditMode ? 'Save Changes' : 'Create Tool'}
+                </Button>
+                <Button 
+                  onClick={() => setOpen(false)} 
+                  variant="outline" 
+                  className="w-full"
+                >
+                  Cancel
+                </Button>
+              </div>
             </div>
           </div>
-
-          <div className="col-span-1 space-y-4">
-            <div className="rounded-md border border-border bg-card/30 p-4">
-              <div className="text-sm font-medium mb-3">Selected Sensors</div>
-              {selectedSensors.length === 0 ? (
-                <div className="text-xs text-muted-foreground text-center py-8">
-                  No sensors selected yet
-                </div>
-              ) : (
-                <ScrollArea className="h-[400px]">
-                  <div className="space-y-2">
-                    {selectedSensors.map(sensorId => {
-                      const sensor = AVAILABLE_SENSORS.find(s => s.id === sensorId)
-                      if (!sensor) return null
-                      const category = CATEGORIES.find(c => c.id === sensor.category)
-                      const CategoryIcon = getCategoryIcon(sensor.category)
-                      const categoryColor = getCategoryColor(sensor.category)
-                      
-                      return (
-                        <div
-                          key={sensorId}
-                          className="flex items-start gap-2 p-2 rounded-sm bg-card border border-border"
-                        >
-                          <div className={`flex-shrink-0 w-6 h-6 rounded-sm flex items-center justify-center ${categoryColor} text-primary-foreground`}>
-                            <CategoryIcon size={14} weight="duotone" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium truncate">{sensor.name}</div>
-                            <Badge variant="secondary" className="text-xs mt-1 h-5 px-1.5 font-mono">
-                              {sensor.unit}
-                            </Badge>
-                          </div>
-                          <button
-                            onClick={() => toggleSensor(sensorId)}
-                            className="flex-shrink-0 text-muted-foreground hover:text-destructive"
-                          >
-                            <X size={16} />
-                          </button>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </ScrollArea>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Button 
-                onClick={handleSave} 
-                className="w-full"
-                disabled={!toolName.trim() || selectedSensors.length === 0}
-              >
-                <Check size={16} weight="bold" className="mr-2" />
-                {isEditMode ? 'Save Changes' : 'Create Tool'}
-              </Button>
-              <Button 
-                onClick={() => setOpen(false)} 
-                variant="outline" 
-                className="w-full"
-              >
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </TooltipProvider>
   )
 }

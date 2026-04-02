@@ -1,13 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Tool, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { LineGraph } from '@/components/visualizations/LineGraph'
 import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
 import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
 import { OuijaBoardVisualization } from '@/components/visualizations/OuijaBoardVisualization'
 import { ParanormalHeatmap } from '@/components/visualizations/ParanormalHeatmap'
-import { ChartLine, Pause, Trash, PencilSimple } from '@phosphor-icons/react'
+import { ChartLine, Pause, Trash, PencilSimple, X } from '@phosphor-icons/react'
 
 interface ToolCardProps {
   tool: Tool
@@ -68,70 +69,94 @@ export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdi
   }
 
   return (
-    <Card className="border-border hover:border-primary/50 transition-colors">
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-lg">{tool.name}</CardTitle>
-            {tool.description && (
-              <CardDescription className="mt-1 text-xs">
-                {tool.description}
-              </CardDescription>
-            )}
+    <TooltipProvider>
+      <Card className="border-border hover:border-primary/50 transition-colors">
+        <CardHeader>
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <CardTitle className="text-lg flex items-center gap-2">
+                {tool.name}
+                {tool.isTemplate && (
+                  <Badge variant="outline" className="text-xs font-normal">Template</Badge>
+                )}
+              </CardTitle>
+              {tool.description && (
+                <CardDescription className="mt-1 text-xs">
+                  {tool.description}
+                </CardDescription>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant={isActive ? "default" : "outline"}
+                    onClick={onToggle}
+                    className="h-8 w-8 p-0"
+                  >
+                    {isActive ? <Pause size={16} weight="fill" /> : <ChartLine size={16} />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {isActive ? 'Deactivate sensors' : 'Activate sensors'}
+                </TooltipContent>
+              </Tooltip>
+              {!tool.isTemplate && onEdit && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={onEdit}
+                      className="h-8 w-8 p-0"
+                    >
+                      <PencilSimple size={16} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Edit tool</TooltipContent>
+                </Tooltip>
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={onDelete}
+                    className={`h-8 w-8 p-0 ${tool.isTemplate ? 'text-muted-foreground hover:text-foreground' : 'text-destructive hover:text-destructive'}`}
+                  >
+                    {tool.isTemplate ? <X size={16} weight="bold" /> : <Trash size={16} />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {tool.isTemplate ? 'Remove from list' : 'Delete custom tool'}
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant={isActive ? "default" : "outline"}
-              onClick={onToggle}
-              className="h-8 w-8 p-0"
-            >
-              {isActive ? <Pause size={16} weight="fill" /> : <ChartLine size={16} />}
-            </Button>
-            {!tool.isTemplate && onEdit && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={onEdit}
-                className="h-8 w-8 p-0"
-              >
-                <PencilSimple size={16} />
-              </Button>
-            )}
-            {!tool.isTemplate && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={onDelete}
-                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-              >
-                <Trash size={16} />
-              </Button>
-            )}
+          <div className="flex flex-wrap gap-1 mt-3">
+            {tool.sensors.map(sensorId => {
+              const config = AVAILABLE_SENSORS.find(s => s.id === sensorId)
+              if (!config) return null
+              
+              return (
+                <Badge key={sensorId} variant="secondary" className="text-xs">
+                  {config.name}
+                </Badge>
+              )
+            })}
           </div>
-        </div>
-        <div className="flex flex-wrap gap-1 mt-3">
-          {tool.sensors.map(sensorId => {
-            const config = AVAILABLE_SENSORS.find(s => s.id === sensorId)
-            if (!config) return null
-            
-            return (
-              <Badge key={sensorId} variant="secondary" className="text-xs">
-                {config.name}
-              </Badge>
-            )
-          })}
-        </div>
-      </CardHeader>
-      <CardContent>
-        {isActive ? (
-          renderVisualization()
-        ) : (
-          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
-            Click start to activate sensors
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        </CardHeader>
+        <CardContent>
+          {isActive ? (
+            renderVisualization()
+          ) : (
+            <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
+              Click start to activate sensors
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </TooltipProvider>
   )
 }

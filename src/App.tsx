@@ -117,9 +117,16 @@ function App() {
   }, [setActiveTools])
 
   const deleteTool = useCallback((toolId: string) => {
-    setUserTools(current => (current || []).filter(t => t.id !== toolId))
-    setActiveTools(current => (current || []).filter(id => id !== toolId))
-  }, [setUserTools, setActiveTools])
+    const tool = allTools.find(t => t.id === toolId)
+    if (tool?.isTemplate) {
+      setActiveTools(current => (current || []).filter(id => id !== toolId))
+      toast.info(`Removed template: ${tool.name}`)
+    } else {
+      setUserTools(current => (current || []).filter(t => t.id !== toolId))
+      setActiveTools(current => (current || []).filter(id => id !== toolId))
+      toast.success(`Deleted custom tool: ${tool?.name}`)
+    }
+  }, [setUserTools, setActiveTools, allTools])
 
   const createCustomTool = useCallback((tool: Tool) => {
     setUserTools(current => [...(current || []), tool])

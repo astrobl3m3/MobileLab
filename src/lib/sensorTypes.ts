@@ -650,6 +650,101 @@ export const AVAILABLE_SENSORS: SensorConfig[] = [
   }
 ]
 
+export interface SensorPreset {
+  id: string
+  name: string
+  description: string
+  sensors: string[]
+  category: string
+}
+
+export const SENSOR_PRESETS: SensorPreset[] = [
+  {
+    id: 'motion-detection',
+    name: 'Motion Detection',
+    description: 'Basic movement and orientation sensors',
+    sensors: ['accelerometer-x', 'accelerometer-y', 'accelerometer-z', 'gyroscope-x', 'gyroscope-y', 'gyroscope-z'],
+    category: 'Common'
+  },
+  {
+    id: 'environmental-suite',
+    name: 'Environmental Suite',
+    description: 'Weather and atmospheric monitoring',
+    sensors: ['temperature', 'humidity', 'pressure', 'light-sensor', 'uv-index'],
+    category: 'Common'
+  },
+  {
+    id: 'magnetic-field',
+    name: 'Magnetic Field Analysis',
+    description: 'Complete magnetic vector sensing',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z'],
+    category: 'Common'
+  },
+  {
+    id: 'location-tracking',
+    name: 'Location Tracking',
+    description: 'GPS position and navigation sensors',
+    sensors: ['gps-latitude', 'gps-longitude', 'gps-altitude', 'gps-speed', 'gps-heading', 'gps-accuracy'],
+    category: 'Common'
+  },
+  {
+    id: 'audio-analysis',
+    name: 'Audio Analysis',
+    description: 'Sound level and frequency monitoring',
+    sensors: ['microphone-db', 'microphone-frequency'],
+    category: 'Common'
+  },
+  {
+    id: 'wireless-signals',
+    name: 'Wireless Signals',
+    description: 'Radio and connectivity monitoring',
+    sensors: ['wifi-rssi', 'wifi-count', 'cellular-signal', 'bluetooth-devices', 'bluetooth-rssi'],
+    category: 'Common'
+  },
+  {
+    id: 'paranormal-basic',
+    name: 'Paranormal Investigation',
+    description: 'EMF, temperature, and audio for ghost hunting',
+    sensors: ['magnetometer-x', 'magnetometer-y', 'magnetometer-z', 'temperature', 'microphone-db', 'microphone-frequency'],
+    category: 'Specialty'
+  },
+  {
+    id: 'fitness-tracking',
+    name: 'Fitness & Health',
+    description: 'Activity and biometric monitoring',
+    sensors: ['heart-rate', 'step-counter', 'step-cadence', 'accelerometer-x', 'accelerometer-y', 'accelerometer-z'],
+    category: 'Specialty'
+  },
+  {
+    id: 'air-quality-full',
+    name: 'Full Air Quality',
+    description: 'Complete indoor air monitoring',
+    sensors: ['gas-co2', 'gas-voc', 'temperature', 'humidity', 'pressure'],
+    category: 'Specialty'
+  },
+  {
+    id: 'camera-vision',
+    name: 'Camera Vision',
+    description: 'Visual analysis and motion detection',
+    sensors: ['camera-r', 'camera-g', 'camera-b', 'camera-luminance', 'camera-motion'],
+    category: 'Advanced'
+  },
+  {
+    id: 'altitude-system',
+    name: 'Altitude System',
+    description: 'Multi-source altitude and vertical speed',
+    sensors: ['pressure', 'altitude-barometric', 'gps-altitude', 'vertical-speed'],
+    category: 'Advanced'
+  },
+  {
+    id: 'experimental-sensors',
+    name: 'Experimental Sensors',
+    description: 'Thermal, radiation, and external ports',
+    sensors: ['thermal-temp', 'radiation', 'ir-proximity', 'external-sensor-1', 'external-sensor-2'],
+    category: 'Advanced'
+  }
+]
+
 export const TOOL_TEMPLATES: Tool[] = [
   {
     id: 'seismograph',
