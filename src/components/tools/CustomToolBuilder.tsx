@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Check, Wrench, X, PencilSimple, Sparkle, Broadcast, Pulse, MapPin, Thermometer, Heart, Fingerprint, WifiHigh, Flask } from '@phosphor-icons/react'
+import { Plus, Check, Wrench, X, PencilSimple, Sparkle, Broadcast, Pulse, MapPin, Thermometer, Heart, Fingerprint, WifiHigh, Flask, ArrowsClockwise, Microphone, BluetoothConnected, TestTube, Compass, Eye, Drop, Sun, CloudRain, Waves, MagnetStraight } from '@phosphor-icons/react'
 import { AVAILABLE_SENSORS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
 import { toast } from 'sonner'
 
@@ -21,13 +21,13 @@ interface CustomToolBuilderProps {
 }
 
 const CATEGORIES: { id: SensorCategory; name: string; color: string; icon: typeof Pulse }[] = [
-  { id: 'inertial', name: 'Inertial', color: 'bg-chart-1', icon: Pulse },
-  { id: 'environmental', name: 'Environmental', color: 'bg-chart-2', icon: Thermometer },
+  { id: 'inertial', name: 'Inertial', color: 'bg-chart-1', icon: ArrowsClockwise },
+  { id: 'environmental', name: 'Environmental', color: 'bg-chart-2', icon: CloudRain },
   { id: 'radio', name: 'Radio', color: 'bg-chart-3', icon: Broadcast },
-  { id: 'positioning', name: 'Positioning', color: 'bg-chart-4', icon: MapPin },
-  { id: 'biological', name: 'Biological', color: 'bg-chart-5', icon: Plus },
+  { id: 'positioning', name: 'Positioning', color: 'bg-chart-4', icon: Compass },
+  { id: 'biological', name: 'Biological', color: 'bg-chart-5', icon: Microphone },
   { id: 'biometric', name: 'Biometric', color: 'bg-chart-1', icon: Fingerprint },
-  { id: 'connectivity', name: 'Connectivity', color: 'bg-chart-2', icon: WifiHigh },
+  { id: 'connectivity', name: 'Connectivity', color: 'bg-chart-2', icon: BluetoothConnected },
   { id: 'experimental', name: 'Experimental', color: 'bg-chart-3', icon: Flask }
 ]
 
@@ -304,8 +304,26 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
                 </TabsList>
 
                 <TabsContent value={activeCategory} className="mt-4">
-                  <ScrollArea className="h-[200px] rounded-md border border-border p-4">
-                    <div className="space-y-2">
+                  <div className="mb-3 flex items-center gap-2 px-2">
+                    {(() => {
+                      const cat = CATEGORIES.find(c => c.id === activeCategory)
+                      if (!cat) return null
+                      const Icon = cat.icon
+                      return (
+                        <>
+                          <div className={`w-7 h-7 rounded-sm flex items-center justify-center ${cat.color} text-primary-foreground`}>
+                            <Icon size={16} weight="duotone" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-sm uppercase tracking-wide">{cat.name} Sensors</div>
+                            <div className="text-xs text-muted-foreground">{sensorsByCategory.length} available</div>
+                          </div>
+                        </>
+                      )
+                    })()}
+                  </div>
+                  <ScrollArea className="h-[200px] rounded-md border border-border p-4 bg-background/50">
+                    <div className="space-y-2.5">
                       {sensorsByCategory.map(sensor => {
                         const isSelected = selectedSensors.includes(sensor.id)
                         const CategoryIcon = getCategoryIcon(sensor.category)
@@ -315,35 +333,32 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
                           <button
                             key={sensor.id}
                             onClick={() => toggleSensor(sensor.id)}
-                            className={`w-full flex items-start gap-3 p-3 rounded-sm border transition-all text-left ${
+                            className={`w-full flex items-center gap-3 px-3 py-3 rounded-sm border transition-all text-left group ${
                               isSelected 
                                 ? 'border-primary bg-primary/10 shadow-sm' 
-                                : 'border-border hover:border-primary/50 hover:bg-card/50'
+                                : 'border-border hover:border-primary/50 hover:bg-card/80'
                             }`}
                           >
-                            <div className={`flex-shrink-0 w-8 h-8 rounded-sm flex items-center justify-center mt-0.5 ${
-                              isSelected ? categoryColor + ' text-primary-foreground' : 'bg-muted text-muted-foreground'
+                            <div className={`flex-shrink-0 w-9 h-9 rounded-sm flex items-center justify-center ${
+                              isSelected ? categoryColor + ' text-primary-foreground shadow-md' : 'bg-secondary text-secondary-foreground group-hover:bg-primary/20'
                             }`}>
-                              <CategoryIcon size={18} weight="duotone" />
+                              <CategoryIcon size={20} weight="duotone" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="font-semibold text-sm mb-0.5">{sensor.name}</div>
-                              <div className="text-xs text-muted-foreground leading-relaxed">{sensor.description}</div>
-                              <div className="flex items-center gap-2 mt-1.5">
-                                <Badge variant="outline" className="text-xs h-5 px-1.5 font-mono">
+                              <div className="font-bold text-base mb-0.5 tracking-tight">{sensor.name}</div>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge variant={isSelected ? "default" : "secondary"} className="text-xs h-5 px-2 font-mono font-semibold">
                                   {sensor.unit}
                                 </Badge>
-                                {sensor.apiType && (
-                                  <span className="text-xs text-muted-foreground">
-                                    {sensor.apiType}
-                                  </span>
-                                )}
+                                <span className="text-xs text-muted-foreground font-medium">
+                                  {sensor.description}
+                                </span>
                               </div>
                             </div>
-                            <div className={`flex-shrink-0 w-5 h-5 rounded-sm border-2 flex items-center justify-center ${
-                              isSelected ? 'border-primary bg-primary' : 'border-muted-foreground'
+                            <div className={`flex-shrink-0 w-6 h-6 rounded-sm border-2 flex items-center justify-center ${
+                              isSelected ? 'border-primary bg-primary' : 'border-border bg-background group-hover:border-primary/50'
                             }`}>
-                              {isSelected && <Check size={14} weight="bold" className="text-primary-foreground" />}
+                              {isSelected && <Check size={16} weight="bold" className="text-primary-foreground" />}
                             </div>
                           </button>
                         )
