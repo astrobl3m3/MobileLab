@@ -19,15 +19,32 @@ function App() {
   const allTools = [...TOOL_TEMPLATES, ...(userTools || [])]
   const activeToolObjects = allTools.filter(tool => (activeTools || []).includes(tool.id))
 
-  const allActiveSensors = new Set(
+  const allActiveSensors = Array.from(new Set(
     activeToolObjects.flatMap(tool => tool.sensors)
+  ))
+
+  const allSensorConfigs = AVAILABLE_SENSORS.filter(sensor => 
+    allActiveSensors.includes(sensor.id)
   )
 
-  const sensorHooks = Array.from(allActiveSensors).reduce((acc, sensorId) => {
-    const config = AVAILABLE_SENSORS.find(s => s.id === sensorId)
-    if (!config) return acc
-    
-    acc[sensorId] = useSensor(config)
+  const sensorHook0 = useSensor(allSensorConfigs[0] || AVAILABLE_SENSORS[0])
+  const sensorHook1 = useSensor(allSensorConfigs[1] || AVAILABLE_SENSORS[0])
+  const sensorHook2 = useSensor(allSensorConfigs[2] || AVAILABLE_SENSORS[0])
+  const sensorHook3 = useSensor(allSensorConfigs[3] || AVAILABLE_SENSORS[0])
+  const sensorHook4 = useSensor(allSensorConfigs[4] || AVAILABLE_SENSORS[0])
+  const sensorHook5 = useSensor(allSensorConfigs[5] || AVAILABLE_SENSORS[0])
+  const sensorHook6 = useSensor(allSensorConfigs[6] || AVAILABLE_SENSORS[0])
+  const sensorHook7 = useSensor(allSensorConfigs[7] || AVAILABLE_SENSORS[0])
+  const sensorHook8 = useSensor(allSensorConfigs[8] || AVAILABLE_SENSORS[0])
+  const sensorHook9 = useSensor(allSensorConfigs[9] || AVAILABLE_SENSORS[0])
+
+  const allSensorHooks = [
+    sensorHook0, sensorHook1, sensorHook2, sensorHook3, sensorHook4,
+    sensorHook5, sensorHook6, sensorHook7, sensorHook8, sensorHook9
+  ].slice(0, allSensorConfigs.length)
+
+  const sensorHooks = allSensorConfigs.reduce((acc, config, index) => {
+    acc[config.id] = allSensorHooks[index]
     return acc
   }, {} as Record<string, ReturnType<typeof useSensor>>)
 
