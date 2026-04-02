@@ -1,0 +1,112 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Tool, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
+import { LineGraph } from '@/components/visualizations/LineGraph'
+import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
+import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
+import { ChartLine, Pause, Trash } from '@phosphor-icons/react'
+
+interface ToolCardProps {
+  tool: Tool
+  sensorData: Map<string, SensorData[]>
+  isActive: boolean
+  onToggle: () => void
+  onDelete: () => void
+}
+
+export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete }: ToolCardProps) {
+  const renderVisualization = () => {
+    if (tool.visualizationType === 'numeric') {
+      const firstSensorId = tool.sensors[0]
+      if (!firstSensorId) return null
+      
+      const config = AVAILABLE_SENSORS.find(s => s.id === firstSensorId)
+      const data = sensorData.get(firstSensorId) || []
+      
+      if (!config) return null
+      
+      return <NumericDisplay data={data} config={config} />
+    }
+    
+    if (tool.visualizationType === 'radar') {
+      return <RadarVisualization data={sensorData} width={350} height={300} />
+    }
+    
+    return (
+      <div className="space-y-4">
+        {tool.sensors.map(sensorId => {
+          const config = AVAILABLE_SENSORS.find(s => s.id === sensorId)
+          const data = sensorData.get(sensorId) || []
+          
+          if (!config) return null
+          
+          return (
+            <div key={sensorId}>
+              <div className="text-xs text-muted-foreground mb-1">{config.name}</div>
+              <LineGraph data={data} config={config} width={350} height={120} />
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  return (
+    <Card className="border-border hover:border-primary/50 transition-colors">
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <CardTitle className="text-lg">{tool.name}</CardTitle>
+            {tool.description && (
+              <CardDescription className="mt-1 text-xs">
+                {tool.description}
+              </CardDescription>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant={isActive ? "default" : "outline"}
+              onClick={onToggle}
+              className="h-8 w-8 p-0"
+            >
+              {isActive ? <Pause size={16} weight="fill" /> : <ChartLine size={16} />}
+            </Button>
+            {!tool.isTemplate && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onDelete}
+                className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+              >
+                <Trash size={16} />
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1 mt-3">
+          {tool.sensors.map(sensorId => {
+            const config = AVAILABLE_SENSORS.find(s => s.id === sensorId)
+            if (!config) return null
+            
+            return (
+              <Badge key={sensorId} variant="secondary" className="text-xs">
+                {config.name}
+              </Badge>
+            )
+          })}
+        </div>
+      </CardHeader>
+      <CardContent>
+        {isActive ? (
+          renderVisualization()
+        ) : (
+          <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
+            Click start to activate sensors
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
