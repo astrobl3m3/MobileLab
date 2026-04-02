@@ -41,11 +41,11 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 - **Success criteria**: Clear visualization showing relationship between two sensor streams with color-coded temporal information
 
 ### Data Logging & Export
-- **Functionality**: Record all active sensor streams and export to CSV format
-- **Purpose**: Enable external analysis and long-term data preservation
-- **Trigger**: Click "Global Record" button
-- **Progression**: Click Record → All sensors begin logging with timestamps → Visual indicator shows recording → Click Stop → Generate CSV → Download file
-- **Success criteria**: CSV file contains timestamped data for all active sensors in properly formatted columns
+- **Functionality**: Record all active sensor streams and export to CSV format, plus comprehensive paranormal investigation session reports
+- **Purpose**: Enable external analysis, long-term data preservation, and professional investigation documentation
+- **Trigger**: Click "Global Record" button for data logging or "Export Report" button for investigation reports
+- **Progression**: Click Record → All sensors begin logging with timestamps → Visual indicator shows recording → Click Stop → Generate CSV OR Click Export Report → Fill in session details (location, investigator, team, weather, objectives) → Select export options (include sensor data, audio recordings, anomaly detection) → Choose format (HTML, Markdown, JSON) → Export complete report
+- **Success criteria**: CSV file contains timestamped data for all active sensors in properly formatted columns; Investigation reports include session metadata, statistical anomaly detection, audio recording summaries, and sensor statistics in beautiful formatted documents
 
 ### Sensor Categories & Selection
 - **Functionality**: Organized sensor library with Inertial, Environmental, Radio, Positioning, Biological, Biometric, Connectivity, and Experimental categories covering 65+ sensors
@@ -55,11 +55,11 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 - **Success criteria**: Users can easily find and understand any available sensor type
 
 ### Paranormal Investigation Tools
-- **Functionality**: Specialized template instruments for paranormal research including Ghost Communication Device and Ouija Board Communicator
-- **Purpose**: Provide professional-grade tools for electromagnetic anomaly detection, temperature fluctuations, and subtle environmental changes
-- **Trigger**: Select from Template Instruments tab
-- **Progression**: Activate tool → Sensors monitor magnetic fields, temperature, motion, and electromagnetic interference → Real-time visualization shows fluctuations → Record anomalies for analysis
-- **Success criteria**: Tools detect and visualize subtle environmental changes that may indicate paranormal activity, with smooth real-time updates and CSV export capability
+- **Functionality**: Specialized template instruments for paranormal research including Ghost Communication Device and Ouija Board Communicator, with professional investigation report export
+- **Purpose**: Provide professional-grade tools for electromagnetic anomaly detection, temperature fluctuations, subtle environmental changes, and comprehensive session documentation
+- **Trigger**: Select from Template Instruments tab; Export Report button for session documentation
+- **Progression**: Activate tool → Sensors monitor magnetic fields, temperature, motion, and electromagnetic interference → Real-time visualization shows fluctuations → Record anomalies for analysis → Export comprehensive investigation report with session details, anomaly detection analysis, audio recordings, and sensor statistics
+- **Success criteria**: Tools detect and visualize subtle environmental changes that may indicate paranormal activity, with smooth real-time updates, CSV export capability, and professional HTML/Markdown/JSON investigation reports including metadata, team information, weather conditions, objectives, statistical anomaly detection, and complete sensor data analysis
 
 ## Edge Case Handling
 

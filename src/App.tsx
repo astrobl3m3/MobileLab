@@ -6,6 +6,7 @@ import { ToolCard } from '@/components/tools/ToolCard'
 import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
 import { SensorDiscovery } from '@/components/tools/SensorDiscovery'
 import { AudioRecorder } from '@/components/tools/AudioRecorder'
+import { ParanormalReportExporter } from '@/components/tools/ParanormalReportExporter'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
@@ -248,6 +249,11 @@ function App() {
                 <Download size={16} className="mr-2" />
                 Export CSV
               </Button>
+
+              <ParanormalReportExporter 
+                recordingData={recordingData}
+                activeToolNames={activeToolObjects.map(t => t.name)}
+              />
             </div>
           </div>
         </div>
