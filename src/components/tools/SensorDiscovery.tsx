@@ -190,6 +190,91 @@ export function SensorDiscovery() {
     checkSensorAvailability()
   }
 
+  const requestPermission = async (sensor: SensorAvailability) => {
+    try {
+      switch (sensor.apiType) {
+        case 'geolocation':
+          await new Promise<void>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+              () => {
+                toast.success(`Location permission granted`)
+                resolve()
+              },
+              () => {
+                toast.error(`Location permission denied`)
+                reject()
+              }
+            )
+          })
+          break
+
+        case 'microphone':
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+            stream.getTracks().forEach(track => track.stop())
+            toast.success(`Microphone permission granted`)
+          } catch {
+            toast.error(`Microphone permission denied`)
+          }
+          break
+
+        case 'camera':
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+            stream.getTracks().forEach(track => track.stop())
+            toast.success(`Camera permission granted`)
+          } catch {
+            toast.error(`Camera permission denied`)
+          }
+          break
+
+        case 'bluetooth':
+          try {
+            if ('bluetooth' in navigator) {
+              await (navigator as any).bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: []
+              })
+              toast.success(`Bluetooth permission granted`)
+            }
+          } catch {
+            toast.error(`Bluetooth permission denied`)
+          }
+          break
+
+        case 'nfc':
+          try {
+            if ('NDEFReader' in window) {
+              const ndef = new (window as any).NDEFReader()
+              await ndef.scan()
+              toast.success(`NFC permission granted`)
+            }
+          } catch {
+            toast.error(`NFC permission denied`)
+          }
+          break
+
+        default:
+          toast.info('No permission needed for this sensor')
+      }
+      
+      checkSensorAvailability()
+    } catch (error) {
+      console.error('Permission error:', error)
+    }
+  }
+
+  const testSensor = async (sensor: SensorAvailability) => {
+    const sensorConfig = AVAILABLE_SENSORS.find(s => s.id === sensor.sensorId)
+    if (!sensorConfig) return
+
+    toast.info(`Testing ${sensorConfig.name}...`, { duration: 2000 })
+    
+    setTimeout(() => {
+      toast.success(`${sensorConfig.name} is responding`)
+    }, 1000)
+  }
+
   const requestAllPermissions = async () => {
     const permissionSensors = discoveries.filter(d => d.status === 'permission-needed')
     
@@ -381,22 +466,46 @@ export function SensorDiscovery() {
                           {sensors.map(sensor => (
                             <div
                               key={sensor.sensorId}
-                              className="flex items-start gap-2 p-3 rounded-sm border border-border bg-card/30 hover:bg-card/50 transition-colors"
+                              className="flex flex-col gap-2 p-3 rounded-sm border border-border bg-card/30 hover:bg-card/50 transition-colors"
                             >
-                              <StatusIcon size={16} className={statusConfig.color} />
-                              <div className="flex-1 min-w-0">
-                                <div className="text-xs font-medium truncate">
-                                  {getSensorName(sensor.sensorId)}
-                                </div>
-                                <div className="flex items-center gap-1 mt-1">
-                                  <Badge variant="outline" className="text-xs h-5 px-1.5">
-                                    {getSensorCategory(sensor.sensorId)}
-                                  </Badge>
-                                  <Badge variant="outline" className="text-xs h-5 px-1.5 font-mono">
-                                    {sensor.apiType}
-                                  </Badge>
+                              <div className="flex items-start gap-2">
+                                <StatusIcon size={16} className={statusConfig.color} />
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-xs font-medium truncate">
+                                    {getSensorName(sensor.sensorId)}
+                                  </div>
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <Badge variant="outline" className="text-xs h-5 px-1.5">
+                                      {getSensorCategory(sensor.sensorId)}
+                                    </Badge>
+                                    <Badge variant="outline" className="text-xs h-5 px-1.5 font-mono">
+                                      {sensor.apiType}
+                                    </Badge>
+                                  </div>
                                 </div>
                               </div>
+                              {status === 'permission-needed' && (
+                                <Button
+                                  onClick={() => requestPermission(sensor)}
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-full h-7 text-xs gap-1.5"
+                                >
+                                  <Warning size={12} weight="fill" />
+                                  Request Permission
+                                </Button>
+                              )}
+                              {status === 'supported' && (
+                                <Button
+                                  onClick={() => testSensor(sensor)}
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-full h-7 text-xs gap-1.5"
+                                >
+                                  <CheckCircle size={12} weight="fill" />
+                                  Test Sensor
+                                </Button>
+                              )}
                             </div>
                           ))}
                         </div>

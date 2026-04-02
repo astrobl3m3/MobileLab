@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Check, Wrench, X, PencilSimple, Sparkle } from '@phosphor-icons/react'
+import { Plus, Check, Wrench, X, PencilSimple, Sparkle, Broadcast, Pulse, MapPin, Thermometer, Heart, Fingerprint, WifiHigh, Flask } from '@phosphor-icons/react'
 import { AVAILABLE_SENSORS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
 import { toast } from 'sonner'
 
@@ -20,16 +20,26 @@ interface CustomToolBuilderProps {
   trigger?: React.ReactNode
 }
 
-const CATEGORIES: { id: SensorCategory; name: string; color: string }[] = [
-  { id: 'inertial', name: 'Inertial', color: 'bg-chart-1' },
-  { id: 'environmental', name: 'Environmental', color: 'bg-chart-2' },
-  { id: 'radio', name: 'Radio', color: 'bg-chart-3' },
-  { id: 'positioning', name: 'Positioning', color: 'bg-chart-4' },
-  { id: 'biological', name: 'Biological', color: 'bg-chart-5' },
-  { id: 'biometric', name: 'Biometric', color: 'bg-chart-1' },
-  { id: 'connectivity', name: 'Connectivity', color: 'bg-chart-2' },
-  { id: 'experimental', name: 'Experimental', color: 'bg-chart-3' }
+const CATEGORIES: { id: SensorCategory; name: string; color: string; icon: typeof Pulse }[] = [
+  { id: 'inertial', name: 'Inertial', color: 'bg-chart-1', icon: Pulse },
+  { id: 'environmental', name: 'Environmental', color: 'bg-chart-2', icon: Thermometer },
+  { id: 'radio', name: 'Radio', color: 'bg-chart-3', icon: Broadcast },
+  { id: 'positioning', name: 'Positioning', color: 'bg-chart-4', icon: MapPin },
+  { id: 'biological', name: 'Biological', color: 'bg-chart-5', icon: Plus },
+  { id: 'biometric', name: 'Biometric', color: 'bg-chart-1', icon: Fingerprint },
+  { id: 'connectivity', name: 'Connectivity', color: 'bg-chart-2', icon: WifiHigh },
+  { id: 'experimental', name: 'Experimental', color: 'bg-chart-3', icon: Flask }
 ]
+
+const getCategoryIcon = (category: SensorCategory) => {
+  const cat = CATEGORIES.find(c => c.id === category)
+  return cat?.icon || Plus
+}
+
+const getCategoryColor = (category: SensorCategory) => {
+  const cat = CATEGORIES.find(c => c.id === category)
+  return cat?.color || 'bg-muted'
+}
 
 const VISUALIZATION_OPTIONS: { value: VisualizationType; label: string; description: string }[] = [
   { value: 'line', label: 'Line Graph', description: 'Time-series data with continuous lines' },
@@ -271,18 +281,26 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
 
               <Tabs value={activeCategory} onValueChange={(v) => setActiveCategory(v as SensorCategory)}>
                 <TabsList className="grid w-full grid-cols-4 gap-1">
-                  {CATEGORIES.slice(0, 4).map(cat => (
-                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2">
-                      {cat.name.split(' ')[0]}
-                    </TabsTrigger>
-                  ))}
+                  {CATEGORIES.slice(0, 4).map(cat => {
+                    const Icon = cat.icon
+                    return (
+                      <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
+                        <Icon size={14} weight="duotone" />
+                        {cat.name.split(' ')[0]}
+                      </TabsTrigger>
+                    )
+                  })}
                 </TabsList>
                 <TabsList className="grid w-full grid-cols-4 gap-1 mt-2">
-                  {CATEGORIES.slice(4).map(cat => (
-                    <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2">
-                      {cat.name}
-                    </TabsTrigger>
-                  ))}
+                  {CATEGORIES.slice(4).map(cat => {
+                    const Icon = cat.icon
+                    return (
+                      <TabsTrigger key={cat.id} value={cat.id} className="text-xs px-2 gap-1.5">
+                        <Icon size={14} weight="duotone" />
+                        {cat.name}
+                      </TabsTrigger>
+                    )
+                  })}
                 </TabsList>
 
                 <TabsContent value={activeCategory} className="mt-4">
@@ -290,25 +308,42 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
                     <div className="space-y-2">
                       {sensorsByCategory.map(sensor => {
                         const isSelected = selectedSensors.includes(sensor.id)
+                        const CategoryIcon = getCategoryIcon(sensor.category)
+                        const categoryColor = getCategoryColor(sensor.category)
+                        
                         return (
                           <button
                             key={sensor.id}
                             onClick={() => toggleSensor(sensor.id)}
                             className={`w-full flex items-start gap-3 p-3 rounded-sm border transition-all text-left ${
                               isSelected 
-                                ? 'border-primary bg-primary/10' 
+                                ? 'border-primary bg-primary/10 shadow-sm' 
                                 : 'border-border hover:border-primary/50 hover:bg-card/50'
                             }`}
                           >
-                            <div className={`flex-shrink-0 w-5 h-5 rounded-sm border-2 flex items-center justify-center mt-0.5 ${
+                            <div className={`flex-shrink-0 w-8 h-8 rounded-sm flex items-center justify-center mt-0.5 ${
+                              isSelected ? categoryColor + ' text-primary-foreground' : 'bg-muted text-muted-foreground'
+                            }`}>
+                              <CategoryIcon size={18} weight="duotone" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-semibold text-sm mb-0.5">{sensor.name}</div>
+                              <div className="text-xs text-muted-foreground leading-relaxed">{sensor.description}</div>
+                              <div className="flex items-center gap-2 mt-1.5">
+                                <Badge variant="outline" className="text-xs h-5 px-1.5 font-mono">
+                                  {sensor.unit}
+                                </Badge>
+                                {sensor.apiType && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {sensor.apiType}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className={`flex-shrink-0 w-5 h-5 rounded-sm border-2 flex items-center justify-center ${
                               isSelected ? 'border-primary bg-primary' : 'border-muted-foreground'
                             }`}>
                               {isSelected && <Check size={14} weight="bold" className="text-primary-foreground" />}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-medium text-sm">{sensor.name}</div>
-                              <div className="text-xs text-muted-foreground">{sensor.description}</div>
-                              <div className="text-xs text-muted-foreground mt-1">Unit: {sensor.unit}</div>
                             </div>
                           </button>
                         )
@@ -334,15 +369,20 @@ export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, tr
                       const sensor = AVAILABLE_SENSORS.find(s => s.id === sensorId)
                       if (!sensor) return null
                       const category = CATEGORIES.find(c => c.id === sensor.category)
+                      const CategoryIcon = getCategoryIcon(sensor.category)
+                      const categoryColor = getCategoryColor(sensor.category)
                       
                       return (
                         <div
                           key={sensorId}
                           className="flex items-start gap-2 p-2 rounded-sm bg-card border border-border"
                         >
+                          <div className={`flex-shrink-0 w-6 h-6 rounded-sm flex items-center justify-center ${categoryColor} text-primary-foreground`}>
+                            <CategoryIcon size={14} weight="duotone" />
+                          </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-xs font-medium truncate">{sensor.name}</div>
-                            <Badge variant="secondary" className="text-xs mt-1">
+                            <Badge variant="secondary" className="text-xs mt-1 h-5 px-1.5 font-mono">
                               {sensor.unit}
                             </Badge>
                           </div>
