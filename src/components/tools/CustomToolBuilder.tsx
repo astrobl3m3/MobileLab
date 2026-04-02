@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,12 +9,15 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Check, Wrench, X } from '@phosphor-icons/react'
+import { Plus, Check, Wrench, X, PencilSimple } from '@phosphor-icons/react'
 import { AVAILABLE_SENSORS, Tool, VisualizationType, SensorCategory } from '@/lib/sensorTypes'
 import { toast } from 'sonner'
 
 interface CustomToolBuilderProps {
   onCreateTool: (tool: Tool) => void
+  onUpdateTool?: (tool: Tool) => void
+  existingTool?: Tool
+  trigger?: React.ReactNode
 }
 
 const CATEGORIES: { id: SensorCategory; name: string; color: string }[] = [
@@ -33,13 +36,29 @@ const VISUALIZATION_OPTIONS: { value: VisualizationType; label: string; descript
   { value: 'scatter', label: 'Scatter Plot', description: 'X/Y correlation analysis' }
 ]
 
-export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
+export function CustomToolBuilder({ onCreateTool, onUpdateTool, existingTool, trigger }: CustomToolBuilderProps) {
   const [open, setOpen] = useState(false)
   const [toolName, setToolName] = useState('')
   const [toolDescription, setToolDescription] = useState('')
   const [selectedSensors, setSelectedSensors] = useState<string[]>([])
   const [visualizationType, setVisualizationType] = useState<VisualizationType>('line')
   const [activeCategory, setActiveCategory] = useState<SensorCategory>('inertial')
+
+  const isEditMode = !!existingTool
+
+  useEffect(() => {
+    if (existingTool && open) {
+      setToolName(existingTool.name)
+      setToolDescription(existingTool.description || '')
+      setSelectedSensors(existingTool.sensors)
+      setVisualizationType(existingTool.visualizationType)
+    } else if (!open) {
+      setToolName('')
+      setToolDescription('')
+      setSelectedSensors([])
+      setVisualizationType('line')
+    }
+  }, [existingTool, open])
 
   const toggleSensor = (sensorId: string) => {
     setSelectedSensors(prev => 
@@ -53,7 +72,7 @@ export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
     setSelectedSensors([])
   }
 
-  const handleCreate = () => {
+  const handleSave = () => {
     if (!toolName.trim()) {
       toast.error('Please enter a tool name')
       return
@@ -64,8 +83,8 @@ export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
       return
     }
 
-    const newTool: Tool = {
-      id: `custom-${Date.now()}`,
+    const tool: Tool = {
+      id: existingTool?.id || `custom-${Date.now()}`,
       name: toolName.trim(),
       description: toolDescription.trim() || undefined,
       sensors: selectedSensors,
@@ -73,8 +92,13 @@ export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
       isTemplate: false
     }
 
-    onCreateTool(newTool)
-    toast.success(`Created custom tool: ${toolName}`)
+    if (isEditMode && onUpdateTool) {
+      onUpdateTool(tool)
+      toast.success(`Updated tool: ${toolName}`)
+    } else {
+      onCreateTool(tool)
+      toast.success(`Created custom tool: ${toolName}`)
+    }
     
     setToolName('')
     setToolDescription('')
@@ -88,19 +112,33 @@ export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg" className="gap-2">
-          <Plus size={20} weight="bold" />
-          Build Custom Tool
-        </Button>
+        {trigger || (
+          <Button size="lg" className="gap-2">
+            <Plus size={20} weight="bold" />
+            Build Custom Tool
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] p-0">
         <DialogHeader className="px-6 pt-6">
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Wrench size={24} weight="duotone" className="text-primary" />
-            Custom Tool Builder
+            {isEditMode ? (
+              <>
+                <PencilSimple size={24} weight="duotone" className="text-primary" />
+                Edit Custom Tool
+              </>
+            ) : (
+              <>
+                <Wrench size={24} weight="duotone" className="text-primary" />
+                Custom Tool Builder
+              </>
+            )}
           </DialogTitle>
           <DialogDescription>
-            Combine any sensors to create your own scientific instrument
+            {isEditMode 
+              ? 'Modify your custom tool configuration'
+              : 'Combine any sensors to create your own scientific instrument'
+            }
           </DialogDescription>
         </DialogHeader>
 
@@ -250,12 +288,12 @@ export function CustomToolBuilder({ onCreateTool }: CustomToolBuilderProps) {
 
             <div className="space-y-2">
               <Button 
-                onClick={handleCreate} 
+                onClick={handleSave} 
                 className="w-full"
                 disabled={!toolName.trim() || selectedSensors.length === 0}
               >
                 <Check size={16} weight="bold" className="mr-2" />
-                Create Tool
+                {isEditMode ? 'Save Changes' : 'Create Tool'}
               </Button>
               <Button 
                 onClick={() => setOpen(false)} 

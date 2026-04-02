@@ -6,7 +6,7 @@ import { ToolCard } from '@/components/tools/ToolCard'
 import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
-import { Record, Stop, Download, Cpu } from '@phosphor-icons/react'
+import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
 import { toast, Toaster } from 'sonner'
 
 function App() {
@@ -15,6 +15,7 @@ function App() {
   const [sensorDataMap, setSensorDataMap] = useState<Map<string, SensorData[]>>(new Map())
   const [isRecording, setIsRecording] = useState(false)
   const [recordingData, setRecordingData] = useState<Map<string, SensorData[]>>(new Map())
+  const [editingTool, setEditingTool] = useState<Tool | undefined>(undefined)
   const recordingStartTime = useRef<number>(0)
 
   const allTools = [...TOOL_TEMPLATES, ...(userTools || [])]
@@ -106,6 +107,17 @@ function App() {
     setUserTools(current => [...(current || []), tool])
     setActiveTools(current => [...(current || []), tool.id])
   }, [setUserTools, setActiveTools])
+
+  const updateCustomTool = useCallback((tool: Tool) => {
+    setUserTools(current => 
+      (current || []).map(t => t.id === tool.id ? tool : t)
+    )
+    setEditingTool(undefined)
+  }, [setUserTools])
+
+  const handleEditTool = useCallback((tool: Tool) => {
+    setEditingTool(tool)
+  }, [])
 
   const startRecording = useCallback(() => {
     setIsRecording(true)
@@ -253,7 +265,9 @@ function App() {
               <div className="text-sm text-muted-foreground">
                 Create custom instruments by combining any sensors you need
               </div>
-              <CustomToolBuilder onCreateTool={createCustomTool} />
+              <CustomToolBuilder 
+                onCreateTool={createCustomTool}
+              />
             </div>
             
             {(userTools || []).length === 0 ? (
@@ -275,9 +289,19 @@ function App() {
                     isActive={(activeTools || []).includes(tool.id)}
                     onToggle={() => toggleTool(tool.id)}
                     onDelete={() => deleteTool(tool.id)}
+                    onEdit={() => handleEditTool(tool)}
                   />
                 ))}
               </div>
+            )}
+            
+            {editingTool && (
+              <CustomToolBuilder
+                existingTool={editingTool}
+                onCreateTool={createCustomTool}
+                onUpdateTool={updateCustomTool}
+                trigger={<div />}
+              />
             )}
           </TabsContent>
 
@@ -300,6 +324,7 @@ function App() {
                     isActive={true}
                     onToggle={() => toggleTool(tool.id)}
                     onDelete={() => deleteTool(tool.id)}
+                    onEdit={!tool.isTemplate ? () => handleEditTool(tool) : undefined}
                   />
                 ))}
               </div>

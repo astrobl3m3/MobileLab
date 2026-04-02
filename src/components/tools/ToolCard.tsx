@@ -5,7 +5,7 @@ import { Tool, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { LineGraph } from '@/components/visualizations/LineGraph'
 import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
 import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
-import { ChartLine, Pause, Trash } from '@phosphor-icons/react'
+import { ChartLine, Pause, Trash, PencilSimple } from '@phosphor-icons/react'
 
 interface ToolCardProps {
   tool: Tool
@@ -13,9 +13,10 @@ interface ToolCardProps {
   isActive: boolean
   onToggle: () => void
   onDelete: () => void
+  onEdit?: () => void
 }
 
-export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete }: ToolCardProps) {
+export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit }: ToolCardProps) {
   const renderVisualization = () => {
     if (tool.visualizationType === 'numeric') {
       const firstSensorId = tool.sensors[0]
@@ -73,6 +74,16 @@ export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete }: Too
             >
               {isActive ? <Pause size={16} weight="fill" /> : <ChartLine size={16} />}
             </Button>
+            {!tool.isTemplate && onEdit && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onEdit}
+                className="h-8 w-8 p-0"
+              >
+                <PencilSimple size={16} />
+              </Button>
+            )}
             {!tool.isTemplate && (
               <Button
                 size="sm"
