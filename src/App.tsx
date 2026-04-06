@@ -70,7 +70,7 @@ function App() {
         }
       })
     }
-  }, [Object.keys(sensorHooks).join(','), sensorHook0, sensorHook1, sensorHook2, sensorHook3, sensorHook4, sensorHook5, sensorHook6, sensorHook7, sensorHook8, sensorHook9])
+  }, [Object.keys(sensorHooks).join(',')])
 
   useEffect(() => {
     const interval = setInterval(() => {
