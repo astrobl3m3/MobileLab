@@ -2,13 +2,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tool, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
 import { LineGraph } from '@/components/visualizations/LineGraph'
 import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
 import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
 import { OuijaBoardVisualization } from '@/components/visualizations/OuijaBoardVisualization'
 import { ParanormalHeatmap } from '@/components/visualizations/ParanormalHeatmap'
-import { ChartLine, Pause, Trash, PencilSimple, X } from '@phosphor-icons/react'
+import { ChartLine, Pause, Trash, PencilSimple, X, DotsThreeVertical, Copy, Wrench } from '@phosphor-icons/react'
 
 interface ToolCardProps {
   tool: Tool
@@ -17,9 +18,11 @@ interface ToolCardProps {
   onToggle: () => void
   onDelete: () => void
   onEdit?: () => void
+  onClone?: () => void
+  onCustomize?: () => void
 }
 
-export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit }: ToolCardProps) {
+export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit, onClone, onCustomize }: ToolCardProps) {
   const renderVisualization = () => {
     if (tool.id === 'ouija-communicator') {
       return <OuijaBoardVisualization data={sensorData} width={700} height={450} />
@@ -102,36 +105,70 @@ export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdi
                   {isActive ? 'Deactivate sensors' : 'Activate sensors'}
                 </TooltipContent>
               </Tooltip>
-              {!tool.isTemplate && onEdit && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
+              
+              {tool.isTemplate ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={onEdit}
                       className="h-8 w-8 p-0"
                     >
-                      <PencilSimple size={16} />
+                      <DotsThreeVertical size={16} weight="bold" />
                     </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Edit tool</TooltipContent>
-                </Tooltip>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {onClone && (
+                      <DropdownMenuItem onClick={onClone}>
+                        <Copy size={16} className="mr-2" />
+                        Clone Instrument
+                      </DropdownMenuItem>
+                    )}
+                    {onCustomize && (
+                      <DropdownMenuItem onClick={onCustomize}>
+                        <Wrench size={16} className="mr-2" />
+                        Customize
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={onDelete} className="text-muted-foreground">
+                      <X size={16} weight="bold" className="mr-2" />
+                      Remove from List
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <>
+                  {onEdit && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={onEdit}
+                          className="h-8 w-8 p-0"
+                        >
+                          <PencilSimple size={16} />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Edit tool</TooltipContent>
+                    </Tooltip>
+                  )}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={onDelete}
+                        className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                      >
+                        <Trash size={16} />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Delete custom tool</TooltipContent>
+                  </Tooltip>
+                </>
               )}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={onDelete}
-                    className={`h-8 w-8 p-0 ${tool.isTemplate ? 'text-muted-foreground hover:text-foreground' : 'text-destructive hover:text-destructive'}`}
-                  >
-                    {tool.isTemplate ? <X size={16} weight="bold" /> : <Trash size={16} />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {tool.isTemplate ? 'Remove from list' : 'Delete custom tool'}
-                </TooltipContent>
-              </Tooltip>
             </div>
           </div>
           <div className="flex flex-wrap gap-1 mt-3">

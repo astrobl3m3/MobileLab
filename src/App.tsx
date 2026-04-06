@@ -128,6 +128,38 @@ function App() {
     }
   }, [setUserTools, setActiveTools, allTools])
 
+  const cloneTool = useCallback((toolId: string) => {
+    const tool = allTools.find(t => t.id === toolId)
+    if (!tool) return
+
+    const clonedTool: Tool = {
+      ...tool,
+      id: `${tool.id}-clone-${Date.now()}`,
+      name: `${tool.name} (Copy)`,
+      isTemplate: false
+    }
+
+    setUserTools(current => [...(current || []), clonedTool])
+    setActiveTools(current => [...(current || []), clonedTool.id])
+    toast.success(`Cloned: ${tool.name}`)
+  }, [allTools, setUserTools, setActiveTools])
+
+  const customizeTemplate = useCallback((toolId: string) => {
+    const tool = allTools.find(t => t.id === toolId)
+    if (!tool) return
+
+    const customizedTool: Tool = {
+      ...tool,
+      id: `${tool.id}-custom-${Date.now()}`,
+      name: `${tool.name} (Custom)`,
+      isTemplate: false
+    }
+
+    setUserTools(current => [...(current || []), customizedTool])
+    setEditingTool(customizedTool)
+    toast.info(`Customizing: ${tool.name}`)
+  }, [allTools, setUserTools])
+
   const createCustomTool = useCallback((tool: Tool) => {
     setUserTools(current => [...(current || []), tool])
     setActiveTools(current => [...(current || []), tool.id])
@@ -288,6 +320,8 @@ function App() {
                   isActive={(activeTools || []).includes(tool.id)}
                   onToggle={() => toggleTool(tool.id)}
                   onDelete={() => deleteTool(tool.id)}
+                  onClone={() => cloneTool(tool.id)}
+                  onCustomize={() => customizeTemplate(tool.id)}
                 />
               ))}
             </div>
@@ -358,6 +392,8 @@ function App() {
                     onToggle={() => toggleTool(tool.id)}
                     onDelete={() => deleteTool(tool.id)}
                     onEdit={!tool.isTemplate ? () => handleEditTool(tool) : undefined}
+                    onClone={tool.isTemplate ? () => cloneTool(tool.id) : undefined}
+                    onCustomize={tool.isTemplate ? () => customizeTemplate(tool.id) : undefined}
                   />
                 ))}
               </div>
