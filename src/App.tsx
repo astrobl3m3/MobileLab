@@ -9,6 +9,9 @@ import { AudioRecorder } from '@/components/tools/AudioRecorder'
 import { ParanormalReportExporter } from '@/components/tools/ParanormalReportExporter'
 import { PresetManager } from '@/components/tools/PresetManager'
 import { PresetShareExport } from '@/components/tools/PresetShareExport'
+import { PresetQRGenerator } from '@/components/tools/PresetQRGenerator'
+import { PresetMarketplace } from '@/components/tools/PresetMarketplace'
+import { PresetVersionNotifications } from '@/components/tools/PresetVersionNotifications'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData, InstrumentPreset } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
@@ -311,6 +314,7 @@ function App() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Toaster position="bottom-right" theme="dark" />
+      <PresetVersionNotifications />
       <div className="border-b border-border bg-card/50 backdrop-blur sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-8 py-6">
           <div className="flex items-center justify-between">
@@ -325,8 +329,10 @@ function App() {
             </div>
             
             <div className="flex items-center gap-2">
+              <PresetMarketplace onLoadPreset={loadPresetAsTool} />
               <PresetManager onLoadPreset={loadPresetAsTool} />
               <PresetShareExport />
+              <PresetQRGenerator />
               <AudioRecorder />
               <SensorDiscovery />
               

@@ -57,6 +57,14 @@ export interface InstrumentPreset {
   createdAt: number
   category?: string
   icon?: string
+  version?: number
+  author?: string
+  lastModified?: number
+  tags?: string[]
+  rating?: number
+  downloadCount?: number
+  isPublic?: boolean
+  parentPresetId?: string
 }
 
 export interface RecordingSession {
