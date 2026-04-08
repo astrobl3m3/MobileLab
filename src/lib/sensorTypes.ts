@@ -40,6 +40,32 @@ export interface Tool {
   fusionSensors?: [string, string]
 }
 
+export interface PresetReview {
+  id: string
+  presetId: string
+  userId: string
+  userName: string
+  rating: number
+  comment: string
+  createdAt: number
+  helpful: number
+}
+
+export interface PresetCollaborator {
+  userId: string
+  userName: string
+  role: 'owner' | 'editor' | 'viewer'
+  addedAt: number
+}
+
+export interface PresetCategory {
+  id: string
+  name: string
+  description: string
+  icon: string
+  color: string
+}
+
 export interface InstrumentPreset {
   id: string
   name: string
@@ -65,6 +91,10 @@ export interface InstrumentPreset {
   downloadCount?: number
   isPublic?: boolean
   parentPresetId?: string
+  reviews?: PresetReview[]
+  collaborators?: PresetCollaborator[]
+  averageRating?: number
+  totalReviews?: number
 }
 
 export interface RecordingSession {
@@ -918,3 +948,63 @@ export const TOOL_TEMPLATES: Tool[] = [
     isTemplate: true
   }
 ]
+
+export const DEFAULT_PRESET_CATEGORIES: PresetCategory[] = [
+  {
+    id: 'paranormal',
+    name: 'Paranormal',
+    description: 'Ghost hunting and paranormal investigation tools',
+    icon: 'ghost',
+    color: 'oklch(0.75 0.15 320)'
+  },
+  {
+    id: 'environmental',
+    name: 'Environmental',
+    description: 'Weather, climate, and air quality monitoring',
+    icon: 'cloud',
+    color: 'oklch(0.70 0.15 150)'
+  },
+  {
+    id: 'navigation',
+    name: 'Navigation',
+    description: 'GPS, compass, and positioning tools',
+    icon: 'compass',
+    color: 'oklch(0.65 0.15 200)'
+  },
+  {
+    id: 'analysis',
+    name: 'Analysis',
+    description: 'Audio, RF, and signal analysis tools',
+    icon: 'waveform',
+    color: 'oklch(0.70 0.15 280)'
+  },
+  {
+    id: 'monitoring',
+    name: 'Monitoring',
+    description: 'Structural, seismic, and motion monitoring',
+    icon: 'activity',
+    color: 'oklch(0.75 0.15 50)'
+  },
+  {
+    id: 'custom',
+    name: 'Custom',
+    description: 'User-created and customized presets',
+    icon: 'wrench',
+    color: 'oklch(0.68 0.15 75)'
+  },
+  {
+    id: 'fitness',
+    name: 'Fitness & Health',
+    description: 'Activity tracking and biometric monitoring',
+    icon: 'heart-pulse',
+    color: 'oklch(0.72 0.15 10)'
+  },
+  {
+    id: 'experimental',
+    name: 'Experimental',
+    description: 'Thermal, radiation, and advanced sensors',
+    icon: 'flask',
+    color: 'oklch(0.65 0.15 180)'
+  }
+]
+

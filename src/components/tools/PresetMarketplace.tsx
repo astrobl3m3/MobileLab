@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { InstrumentPreset, AVAILABLE_SENSORS, Tool } from '@/lib/sensorTypes'
+import { PresetReviews } from '@/components/tools/PresetReviews'
 import { 
   Storefront, 
   Download,
@@ -402,6 +403,14 @@ export function PresetMarketplace({ trigger, onLoadPreset }: PresetMarketplacePr
 
                       <div className="text-xs text-muted-foreground">
                         by <span className="font-semibold">{preset.author}</span>
+                      </div>
+
+                      <div className="pt-2">
+                        <PresetReviews 
+                          presetId={preset.id}
+                          presetName={preset.name}
+                          reviews={preset.reviews}
+                        />
                       </div>
 
                       <div className="flex gap-2 pt-2">
