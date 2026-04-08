@@ -8,6 +8,7 @@ import { SensorDiscovery } from '@/components/tools/SensorDiscovery'
 import { AudioRecorder } from '@/components/tools/AudioRecorder'
 import { ParanormalReportExporter } from '@/components/tools/ParanormalReportExporter'
 import { PresetManager } from '@/components/tools/PresetManager'
+import { PresetShareExport } from '@/components/tools/PresetShareExport'
 import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData, InstrumentPreset } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
@@ -57,6 +58,42 @@ function App() {
     }
     return acc
   }, {} as Record<string, ReturnType<typeof useSensor>>)
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search)
+    const presetsParam = urlParams.get('presets')
+    
+    if (presetsParam) {
+      try {
+        const decoded = atob(decodeURIComponent(presetsParam))
+        const importData = JSON.parse(decoded)
+        
+        if (importData.presets && Array.isArray(importData.presets)) {
+          setPresets(current => {
+            const existingIds = new Set((current || []).map(p => p.id))
+            const uniqueNewPresets = importData.presets.map((preset: InstrumentPreset) => {
+              if (existingIds.has(preset.id)) {
+                return {
+                  ...preset,
+                  id: `${preset.id}-imported-${Date.now()}`,
+                  name: `${preset.name} (Shared)`
+                }
+              }
+              return preset
+            })
+            
+            toast.success(`Imported ${uniqueNewPresets.length} shared preset${uniqueNewPresets.length !== 1 ? 's' : ''}!`)
+            
+            window.history.replaceState({}, '', window.location.pathname)
+            
+            return [...(current || []), ...uniqueNewPresets]
+          })
+        }
+      } catch (err) {
+        console.error('Failed to import presets from URL:', err)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     Object.entries(sensorHooks).forEach(([sensorId, sensor]) => {
@@ -289,6 +326,7 @@ function App() {
             
             <div className="flex items-center gap-2">
               <PresetManager onLoadPreset={loadPresetAsTool} />
+              <PresetShareExport />
               <AudioRecorder />
               <SensorDiscovery />
               

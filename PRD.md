@@ -61,6 +61,13 @@ This is a sophisticated multi-sensor platform with real-time data visualization,
 - **Progression**: Activate tool → Sensors monitor magnetic fields, temperature, motion, and electromagnetic interference → Real-time visualization shows fluctuations → Record anomalies for analysis → Export comprehensive investigation report with session details, anomaly detection analysis, audio recordings, and sensor statistics
 - **Success criteria**: Tools detect and visualize subtle environmental changes that may indicate paranormal activity, with smooth real-time updates, CSV export capability, and professional HTML/Markdown/JSON investigation reports including metadata, team information, weather conditions, objectives, statistical anomaly detection, and complete sensor data analysis
 
+### Preset Sharing & Export
+- **Functionality**: Export instrument presets as JSON files, preset packages, shareable URLs, or clipboard data; Import presets from files, pasted JSON, or shared URLs; Support for multi-preset batch operations
+- **Purpose**: Enable community sharing of custom instrument configurations, backup of valuable setups, and collaboration between users with similar measurement needs
+- **Trigger**: Click "Share & Export" button in header to open sharing dialog
+- **Progression**: Export: Select presets from list → Choose export format (JSON file, Package, Clipboard, or Share URL) → Export/Copy → Share with community OR Import: Choose import method (File upload or Paste JSON) → System validates format → Presets automatically imported and renamed if duplicates exist → Success notification
+- **Success criteria**: Exported files contain complete preset configurations in valid JSON format; Share URLs encode preset data in base64 and auto-import when visited; Imported presets appear in Preset Manager with all settings intact; Duplicate IDs are handled gracefully with automatic renaming; Package exports include metadata (author, creation date, description, sensor counts)
+
 ## Edge Case Handling
 
 - **Empty Custom Tools**: Display compelling empty state with prominent "Build Custom Tool" CTA when user has no custom tools yet
