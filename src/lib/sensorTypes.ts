@@ -40,6 +40,25 @@ export interface Tool {
   fusionSensors?: [string, string]
 }
 
+export interface InstrumentPreset {
+  id: string
+  name: string
+  description: string
+  baseTemplateId: string
+  customSettings: {
+    sensors?: string[]
+    visualizationType?: VisualizationType
+    fusionMode?: boolean
+    fusionSensors?: [string, string]
+    thresholds?: Record<string, { min: number; max: number }>
+    alertEnabled?: boolean
+    alertThreshold?: number
+  }
+  createdAt: number
+  category?: string
+  icon?: string
+}
+
 export interface RecordingSession {
   id: string
   startTime: number

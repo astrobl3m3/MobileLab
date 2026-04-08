@@ -9,7 +9,7 @@ import { NumericDisplay } from '@/components/visualizations/NumericDisplay'
 import { RadarVisualization } from '@/components/visualizations/RadarVisualization'
 import { OuijaBoardVisualization } from '@/components/visualizations/OuijaBoardVisualization'
 import { ParanormalHeatmap } from '@/components/visualizations/ParanormalHeatmap'
-import { ChartLine, Pause, Trash, PencilSimple, X, DotsThreeVertical, Copy, Wrench } from '@phosphor-icons/react'
+import { ChartLine, Pause, Trash, PencilSimple, X, DotsThreeVertical, Copy, Wrench, FloppyDisk } from '@phosphor-icons/react'
 
 interface ToolCardProps {
   tool: Tool
@@ -20,9 +20,10 @@ interface ToolCardProps {
   onEdit?: () => void
   onClone?: () => void
   onCustomize?: () => void
+  onSaveAsPreset?: () => void
 }
 
-export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit, onClone, onCustomize }: ToolCardProps) {
+export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdit, onClone, onCustomize, onSaveAsPreset }: ToolCardProps) {
   const renderVisualization = () => {
     if (tool.id === 'ouija-communicator') {
       return <OuijaBoardVisualization data={sensorData} width={700} height={450} />
@@ -118,6 +119,15 @@ export function ToolCard({ tool, sensorData, isActive, onToggle, onDelete, onEdi
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    {onSaveAsPreset && (
+                      <>
+                        <DropdownMenuItem onClick={onSaveAsPreset}>
+                          <FloppyDisk size={16} className="mr-2" />
+                          Save as Preset
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
                     {onClone && (
                       <DropdownMenuItem onClick={onClone}>
                         <Copy size={16} className="mr-2" />

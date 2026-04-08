@@ -7,7 +7,8 @@ import { CustomToolBuilder } from '@/components/tools/CustomToolBuilder'
 import { SensorDiscovery } from '@/components/tools/SensorDiscovery'
 import { AudioRecorder } from '@/components/tools/AudioRecorder'
 import { ParanormalReportExporter } from '@/components/tools/ParanormalReportExporter'
-import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData } from '@/lib/sensorTypes'
+import { PresetManager } from '@/components/tools/PresetManager'
+import { Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, SensorData, InstrumentPreset } from '@/lib/sensorTypes'
 import { useSensor } from '@/hooks/use-sensor'
 import { Record, Stop, Download, Cpu, PencilSimple } from '@phosphor-icons/react'
 import { toast, Toaster } from 'sonner'
@@ -15,6 +16,7 @@ import { toast, Toaster } from 'sonner'
 function App() {
   const [activeTools, setActiveTools] = useKV<string[]>('active-tools', [])
   const [userTools, setUserTools] = useKV<Tool[]>('user-tools', [])
+  const [presets, setPresets] = useKV<InstrumentPreset[]>('instrument-presets', [])
   const [sensorDataMap, setSensorDataMap] = useState<Map<string, SensorData[]>>(new Map())
   const [isRecording, setIsRecording] = useState(false)
   const [recordingData, setRecordingData] = useState<Map<string, SensorData[]>>(new Map())
@@ -165,6 +167,35 @@ function App() {
     setActiveTools(current => [...(current || []), tool.id])
   }, [setUserTools, setActiveTools])
 
+  const loadPresetAsTool = useCallback((tool: Tool) => {
+    setUserTools(current => [...(current || []), tool])
+    setActiveTools(current => [...(current || []), tool.id])
+    toast.success(`Activated: ${tool.name}`)
+  }, [setUserTools, setActiveTools])
+
+  const saveToolAsPreset = useCallback((toolId: string) => {
+    const tool = allTools.find(t => t.id === toolId)
+    if (!tool) return
+
+    const newPreset: InstrumentPreset = {
+      id: `preset-from-${toolId}-${Date.now()}`,
+      name: `${tool.name} Preset`,
+      description: tool.description || `Saved preset from ${tool.name}`,
+      baseTemplateId: tool.isTemplate ? tool.id : TOOL_TEMPLATES[0].id,
+      customSettings: {
+        sensors: tool.sensors,
+        visualizationType: tool.visualizationType,
+        fusionMode: tool.fusionMode,
+        fusionSensors: tool.fusionSensors
+      },
+      createdAt: Date.now(),
+      category: 'Custom'
+    }
+
+    setPresets(current => [...(current || []), newPreset])
+    toast.success(`Saved as preset: ${newPreset.name}`)
+  }, [allTools, setPresets])
+
   const updateCustomTool = useCallback((tool: Tool) => {
     setUserTools(current => 
       (current || []).map(t => t.id === tool.id ? tool : t)
@@ -257,6 +288,7 @@ function App() {
             </div>
             
             <div className="flex items-center gap-2">
+              <PresetManager onLoadPreset={loadPresetAsTool} />
               <AudioRecorder />
               <SensorDiscovery />
               
@@ -322,6 +354,7 @@ function App() {
                   onDelete={() => deleteTool(tool.id)}
                   onClone={() => cloneTool(tool.id)}
                   onCustomize={() => customizeTemplate(tool.id)}
+                  onSaveAsPreset={() => saveToolAsPreset(tool.id)}
                 />
               ))}
             </div>
