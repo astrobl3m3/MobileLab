@@ -25,7 +25,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { InstrumentPreset, Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, VisualizationType } from '@/lib/sensorTypes'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { InstrumentPreset, Tool, TOOL_TEMPLATES, AVAILABLE_SENSORS, VisualizationType, PresetCategory } from '@/lib/sensorTypes'
+import { CategoryManager } from './CategoryManager'
 import { 
   FloppyDisk, 
   FolderOpen, 
@@ -35,8 +37,10 @@ import {
   Star,
   StarFour,
   BookmarkSimple,
-  CheckCircle
+  CheckCircle,
+  Folders
 } from '@phosphor-icons/react'
+import * as PhosphorIcons from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface PresetManagerProps {
@@ -45,6 +49,7 @@ interface PresetManagerProps {
 
 export function PresetManager({ onLoadPreset }: PresetManagerProps) {
   const [presets, setPresets] = useKV<InstrumentPreset[]>('instrument-presets', [])
+  const [categories, setCategories] = useKV<PresetCategory[]>('preset-categories', [])
   const [isOpen, setIsOpen] = useState(false)
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState<string>('')
@@ -55,6 +60,7 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
   const [category, setCategory] = useState('Custom')
   const [alertEnabled, setAlertEnabled] = useState(false)
   const [alertThreshold, setAlertThreshold] = useState(50)
+  const [filterCategory, setFilterCategory] = useState<string>('all')
 
   const handleOpenSaveDialog = useCallback(() => {
     setIsSaveDialogOpen(true)
@@ -174,6 +180,20 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
     return acc
   }, {} as Record<string, InstrumentPreset[]>)
 
+  const renderIcon = (iconName: string, className?: string) => {
+    const IconComponent = (PhosphorIcons as any)[iconName]
+    if (!IconComponent) return <Folders className={className} weight="duotone" />
+    return <IconComponent className={className} weight="duotone" />
+  }
+
+  const getCategoryDetails = (categoryName: string): PresetCategory | undefined => {
+    return (categories || []).find(c => c.name === categoryName)
+  }
+
+  const filteredPresets = filterCategory === 'all' 
+    ? (presets || [])
+    : (presets || []).filter(p => p.category === filterCategory)
+
   return (
     <>
       <Button onClick={() => setIsOpen(true)} variant="outline" size="sm">
@@ -182,58 +202,102 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
       </Button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh]">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <StarFour size={24} weight="duotone" className="text-primary" />
-              Instrument Presets
-            </DialogTitle>
-            <DialogDescription>
-              Load saved presets or create new ones from templates with custom settings
-            </DialogDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="flex items-center gap-2">
+                  <StarFour size={24} weight="duotone" className="text-primary" />
+                  Instrument Presets
+                </DialogTitle>
+                <DialogDescription>
+                  Load saved presets or create new ones from templates with custom settings
+                </DialogDescription>
+              </div>
+              <CategoryManager />
+            </div>
           </DialogHeader>
 
-          <div className="flex gap-4">
-            <ScrollArea className="flex-1 h-[500px] pr-4">
-              {Object.keys(groupedPresets).length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <StarFour size={64} weight="duotone" className="text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">No Presets Yet</h3>
-                  <p className="text-sm text-muted-foreground max-w-sm mb-6">
-                    Create custom instrument presets by combining templates with your preferred sensor configurations
-                  </p>
-                  <Button onClick={handleOpenSaveDialog}>
-                    <FloppyDisk size={16} className="mr-2" />
-                    Create First Preset
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {Object.entries(groupedPresets).map(([cat, catPresets]) => (
-                    <div key={cat}>
-                      <h3 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-2">
-                        <FolderOpen size={16} />
-                        {cat}
+          <Tabs value={filterCategory} onValueChange={setFilterCategory} className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex items-center gap-2 mb-4">
+              <TabsList className="flex-1 justify-start overflow-x-auto">
+                <TabsTrigger value="all" className="gap-2">
+                  All Presets
+                  <Badge variant="secondary" className="ml-1">{(presets || []).length}</Badge>
+                </TabsTrigger>
+                {(categories || []).map(cat => {
+                  const count = (presets || []).filter(p => p.category === cat.name).length
+                  return (
+                    <TabsTrigger key={cat.id} value={cat.name} className="gap-2">
+                      <div 
+                        className="w-4 h-4 rounded-sm flex items-center justify-center text-xs"
+                        style={{ backgroundColor: `${cat.color}30`, color: cat.color }}
+                      >
+                        {renderIcon(cat.icon, 'w-3 h-3')}
+                      </div>
+                      {cat.name}
+                      <Badge variant="secondary" className="ml-1">{count}</Badge>
+                    </TabsTrigger>
+                  )
+                })}
+              </TabsList>
+            </div>
+
+            <div className="flex gap-4 flex-1 overflow-hidden">
+              <TabsContent value={filterCategory} className="flex-1 m-0" asChild>
+                <ScrollArea className="h-full pr-4">
+                  {filteredPresets.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                      <StarFour size={64} weight="duotone" className="text-muted-foreground mb-4" />
+                      <h3 className="text-lg font-semibold mb-2">
+                        {filterCategory === 'all' ? 'No Presets Yet' : `No Presets in ${filterCategory}`}
                       </h3>
-                      <div className="space-y-3">
-                        {catPresets.map(preset => (
-                          <Card key={preset.id} className="overflow-hidden">
+                      <p className="text-sm text-muted-foreground max-w-sm mb-6">
+                        {filterCategory === 'all' 
+                          ? 'Create custom instrument presets by combining templates with your preferred sensor configurations'
+                          : `Create a preset and assign it to the ${filterCategory} category`
+                        }
+                      </p>
+                      <Button onClick={handleOpenSaveDialog}>
+                        <FloppyDisk size={16} className="mr-2" />
+                        Create First Preset
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredPresets.map(preset => {
+                        const categoryDetails = getCategoryDetails(preset.category || '')
+                        return (
+                          <Card key={preset.id} className="overflow-hidden group hover:border-primary/50 transition-colors"
+                            style={categoryDetails ? { borderLeftColor: categoryDetails.color, borderLeftWidth: '3px' } : undefined}
+                          >
                             <CardHeader className="pb-3">
                               <div className="flex items-start justify-between">
-                                <div className="flex-1">
-                                  <CardTitle className="text-base flex items-center gap-2">
-                                    <Star size={16} weight="fill" className="text-primary" />
-                                    {preset.name}
-                                  </CardTitle>
-                                  <CardDescription className="text-xs mt-1">
-                                    {preset.description}
-                                  </CardDescription>
+                                <div className="flex items-start gap-3 flex-1">
+                                  {categoryDetails && (
+                                    <div 
+                                      className="w-10 h-10 rounded-sm flex items-center justify-center flex-shrink-0"
+                                      style={{ backgroundColor: `${categoryDetails.color}20`, color: categoryDetails.color }}
+                                    >
+                                      {renderIcon(categoryDetails.icon, 'w-5 h-5')}
+                                    </div>
+                                  )}
+                                  <div className="flex-1 min-w-0">
+                                    <CardTitle className="text-base flex items-center gap-2">
+                                      <Star size={16} weight="fill" className="text-primary flex-shrink-0" />
+                                      <span className="truncate">{preset.name}</span>
+                                    </CardTitle>
+                                    <CardDescription className="text-xs mt-1">
+                                      {preset.description}
+                                    </CardDescription>
+                                  </div>
                                 </div>
-                                <div className="flex gap-1">
+                                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                   <Button
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleLoadPreset(preset)}
+                                    title="Load Preset"
                                   >
                                     <Play size={16} weight="fill" />
                                   </Button>
@@ -241,6 +305,8 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleDeletePreset(preset.id)}
+                                    className="hover:bg-destructive/20 hover:text-destructive"
+                                    title="Delete Preset"
                                   >
                                     <Trash size={16} />
                                   </Button>
@@ -265,36 +331,41 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
                               </div>
                             </CardContent>
                           </Card>
-                        ))}
-                      </div>
+                        )
+                      })}
                     </div>
-                  ))}
+                  )}
+                </ScrollArea>
+              </TabsContent>
+
+              <div className="w-px bg-border" />
+
+              <div className="w-80 space-y-4">
+                <Button onClick={handleOpenSaveDialog} className="w-full">
+                  <FloppyDisk size={16} className="mr-2" />
+                  Create New Preset
+                </Button>
+                
+                <div className="text-xs text-muted-foreground space-y-2 p-4 bg-muted/30 rounded-sm">
+                  <p className="font-semibold">About Presets</p>
+                  <p>
+                    Presets combine instrument templates with custom sensor configurations, 
+                    allowing you to save and quickly load your favorite setups.
+                  </p>
+                  <Separator className="my-2" />
+                  <p>
+                    <strong>Tip:</strong> Create presets for different investigation scenarios 
+                    like indoor vs outdoor, EMF-focused, or audio analysis.
+                  </p>
+                  <Separator className="my-2" />
+                  <p>
+                    <strong>Categories:</strong> Organize presets using the Category Manager 
+                    with custom icons and colors.
+                  </p>
                 </div>
-              )}
-            </ScrollArea>
-
-            <div className="w-px bg-border" />
-
-            <div className="w-80">
-              <Button onClick={handleOpenSaveDialog} className="w-full mb-4">
-                <FloppyDisk size={16} className="mr-2" />
-                Create New Preset
-              </Button>
-              
-              <div className="text-xs text-muted-foreground space-y-2 p-4 bg-muted/30 rounded-sm">
-                <p className="font-semibold">About Presets</p>
-                <p>
-                  Presets combine instrument templates with custom sensor configurations, 
-                  allowing you to save and quickly load your favorite setups.
-                </p>
-                <Separator className="my-2" />
-                <p>
-                  <strong>Tip:</strong> Create presets for different investigation scenarios 
-                  like indoor vs outdoor, EMF-focused, or audio analysis.
-                </p>
               </div>
             </div>
-          </div>
+          </Tabs>
         </DialogContent>
       </Dialog>
 
@@ -357,14 +428,25 @@ export function PresetManager({ onLoadPreset }: PresetManagerProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Custom">Custom</SelectItem>
-                      <SelectItem value="Paranormal">Paranormal</SelectItem>
-                      <SelectItem value="Environmental">Environmental</SelectItem>
-                      <SelectItem value="Navigation">Navigation</SelectItem>
-                      <SelectItem value="Analysis">Analysis</SelectItem>
-                      <SelectItem value="Monitoring">Monitoring</SelectItem>
+                      <SelectItem value="Custom">Custom (Default)</SelectItem>
+                      {(categories || []).map(cat => (
+                        <SelectItem key={cat.id} value={cat.name}>
+                          <div className="flex items-center gap-2">
+                            <div 
+                              className="w-4 h-4 rounded-sm flex items-center justify-center"
+                              style={{ backgroundColor: `${cat.color}30`, color: cat.color }}
+                            >
+                              {renderIcon(cat.icon, 'w-3 h-3')}
+                            </div>
+                            {cat.name}
+                          </div>
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Manage categories in the Preset Manager
+                  </p>
                 </div>
               </div>
 
